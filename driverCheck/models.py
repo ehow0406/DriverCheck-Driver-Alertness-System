@@ -7,6 +7,7 @@ import urllib.request
 from pathlib import Path
 
 FACE_MODEL_NAME = "face_landmarker.task"
+EYE_MODEL_NAME = "eye_state.pt"
 FACE_MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/"
     "face_landmarker/face_landmarker/float16/1/face_landmarker.task"

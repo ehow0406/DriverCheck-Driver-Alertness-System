@@ -5,11 +5,12 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from pathlib import Path
 
 import cv2
 
 from driverCheck.camera import CameraError, list_cameras, open_camera
-from driverCheck.models import ModelError
+from driverCheck.models import EYE_MODEL_NAME, ModelError, models_dir
 
 
 def cmd_cameras(args: argparse.Namespace) -> int:
@@ -120,6 +121,24 @@ def cmd_detect(args: argparse.Namespace) -> int:
     return 0 if total else 1
 
 
+def cmd_train(args: argparse.Namespace) -> int:
+    # Imported here so other commands start fast and don't need PyTorch.
+    from driverCheck.dataset import DatasetError
+    from driverCheck.train import train_eye_model
+
+    output = Path(args.output) if args.output else models_dir() / EYE_MODEL_NAME
+    try:
+        train_eye_model(
+            data_dir=Path(args.data_dir), output=output, epochs=args.epochs,
+            batch_size=args.batch_size, lr=args.lr, seed=args.seed,
+            max_images=args.max_images,
+        )
+    except DatasetError as err:
+        print(f"Error: {err}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="driverCheck", description="Driver alertness monitoring system."
@@ -149,6 +168,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_det.add_argument("--max-frames", type=int, default=100,
                        help="frames to process with --no-display (default: 100)")
     p_det.set_defaults(func=cmd_detect)
+
+    p_train = sub.add_parser("train", help="train the eye-state model")
+    p_train.add_argument("--data-dir", required=True,
+                         help="folder containing the MRL Eye images")
+    p_train.add_argument("--output", default=None,
+                         help="where to save the model (default: models/eye_state.pt)")
+    p_train.add_argument("--epochs", type=int, default=8)
+    p_train.add_argument("--batch-size", type=int, default=128)
+    p_train.add_argument("--lr", type=float, default=1e-3)
+    p_train.add_argument("--seed", type=int, default=42)
+    p_train.add_argument("--max-images", type=int, default=None,
+                         help="cap training images, for a quick test run")
+    p_train.set_defaults(func=cmd_train)
 
     return parser
 
