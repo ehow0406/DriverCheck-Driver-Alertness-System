@@ -139,6 +139,125 @@ def cmd_train(args: argparse.Namespace) -> int:
     return 0
 
 
+def _draw_eye(image, box, p_open) -> None:
+    """Draw an eye box, green if open and red if closed, with the confidence."""
+    x1, y1, x2, y2 = box
+    if p_open is None:
+        color, text = (128, 128, 128), "?"
+    elif p_open >= 0.5:
+        color, text = (0, 255, 0), f"open {p_open:.0%}"
+    else:
+        color, text = (0, 0, 255), f"closed {1 - p_open:.0%}"
+    cv2.rectangle(image, (x1, y1), (x2, y2), color, 2)
+    cv2.putText(image, text, (x1, max(y1 - 6, 12)),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1)
+
+
+def _save_eye_crops(image, result) -> int:
+    """Save both eye crops as the model sees them (grayscale, resized)."""
+    from driverCheck.model import prepare_gray
+
+    folder = models_dir().parent / "captures"
+    folder.mkdir(exist_ok=True)
+    stamp = int(time.time() * 1000)
+    saved = 0
+    for side, region in (("left", result.left_eye), ("right", result.right_eye)):
+        crop = region.crop(image)
+        if crop.size == 0:
+            continue
+        gray = prepare_gray(cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY))
+        ok, buffer = cv2.imencode(".png", gray)
+        if ok:
+            buffer.tofile(str(folder / f"{stamp}_{side}.png"))
+            saved += 1
+    return saved
+
+
+def cmd_eyes(args: argparse.Namespace) -> int:
+    # Imported here so other commands start fast and don't need PyTorch/MediaPipe.
+    from driverCheck.classifier import EyeClassifier
+    from driverCheck.face import FaceDetector
+    from driverCheck.frames import FrameSource
+
+    try:
+        classifier = EyeClassifier(args.model)
+        detector = FaceDetector()
+        source = FrameSource(camera=args.camera, video=args.video)
+    except (CameraError, ModelError) as err:
+        print(f"Error: {err}", file=sys.stderr)
+        return 1
+
+    metrics = classifier.checkpoint.get("metrics", {})
+    if "test_balanced_accuracy" in metrics:
+        print(f"Model loaded (balanced accuracy on unseen MRL subjects: "
+              f"{metrics['test_balanced_accuracy']:.1%}).")
+    if not args.no_display:
+        print("Showing live eye state. Keys: 's' saves the eye crops, 'q' quits.")
+
+    frames = with_eyes = closed_frames = 0
+    open_sum = 0.0
+    fps, last = 0.0, time.perf_counter()
+    try:
+        while True:
+            frame = source.read()
+            if frame is None:
+                break
+            frames += 1
+            result = detector.detect(frame.image, frame.timestamp_ms)
+            probs: list = []
+            if result is not None:
+                crops = [result.left_eye.crop(frame.image),
+                         result.right_eye.crop(frame.image)]
+                probs = classifier.predict_open(crops)
+                valid = [p for p in probs if p is not None]
+                if valid:
+                    mean_open = sum(valid) / len(valid)
+                    with_eyes += 1
+                    open_sum += mean_open
+                    closed_frames += mean_open < 0.5
+
+            if args.no_display:
+                if frames >= args.max_frames:
+                    break
+                continue
+
+            image = frame.image
+            if result is not None:
+                cv2.rectangle(image, result.face_box[:2], result.face_box[2:],
+                              (255, 200, 0), 2)
+                for region, p in zip((result.left_eye, result.right_eye), probs):
+                    _draw_eye(image, region.box, p)
+            else:
+                cv2.putText(image, "No face", (10, 30),
+                            cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
+            now = time.perf_counter()
+            fps = 0.9 * fps + 0.1 * (1.0 / max(now - last, 1e-6))
+            last = now
+            cv2.putText(image, f"{fps:.0f} FPS", (10, image.shape[0] - 10),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1)
+            cv2.imshow("DriverCheck - eye state", image)
+
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord("q"):
+                break
+            if key == ord("s") and result is not None:
+                print(f"Saved {_save_eye_crops(frame.image, result)} crop(s) to captures/")
+    except cv2.error as err:
+        print(f"Display error: {err}\nTry --no-display.", file=sys.stderr)
+        return 1
+    finally:
+        source.release()
+        detector.close()
+        cv2.destroyAllWindows()
+
+    print(f"\nFrames processed: {frames}; eyes found in {with_eyes}.")
+    if with_eyes:
+        print(f"Eyes read as closed in {closed_frames} frames "
+              f"({closed_frames / with_eyes:.1%} of frames with eyes found).")
+        print(f"Average open confidence: {open_sum / with_eyes:.1%}")
+    return 0 if frames else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="driverCheck", description="Driver alertness monitoring system."
@@ -181,6 +300,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_train.add_argument("--max-images", type=int, default=None,
                          help="cap training images, for a quick test run")
     p_train.set_defaults(func=cmd_train)
+
+    p_eyes = sub.add_parser("eyes", help="show live open/closed eye detection")
+    source = p_eyes.add_mutually_exclusive_group()
+    source.add_argument("--camera", type=int, default=None,
+                        help="camera index (default: first working camera)")
+    source.add_argument("--video", type=str, default=None,
+                        help="use a video file instead of a camera")
+    p_eyes.add_argument("--model", type=str, default=None,
+                        help="path to a trained model (default: models/eye_state.pt)")
+    p_eyes.add_argument("--no-display", action="store_true",
+                        help="no window; process frames and print a summary")
+    p_eyes.add_argument("--max-frames", type=int, default=100,
+                        help="frames to process with --no-display (default: 100)")
+    p_eyes.set_defaults(func=cmd_eyes)
 
     return parser
 
