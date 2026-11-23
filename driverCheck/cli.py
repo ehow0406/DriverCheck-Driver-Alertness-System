@@ -10,6 +10,7 @@ from pathlib import Path
 import cv2
 
 from driverCheck.camera import CameraError, list_cameras, open_camera
+from driverCheck.display import draw_eye
 from driverCheck.models import EYE_MODEL_NAME, ModelError, models_dir
 
 
@@ -139,20 +140,6 @@ def cmd_train(args: argparse.Namespace) -> int:
     return 0
 
 
-def _draw_eye(image, box, p_open) -> None:
-    """Draw an eye box, green if open and red if closed, with the confidence."""
-    x1, y1, x2, y2 = box
-    if p_open is None:
-        color, text = (128, 128, 128), "?"
-    elif p_open >= 0.5:
-        color, text = (0, 255, 0), f"open {p_open:.0%}"
-    else:
-        color, text = (0, 0, 255), f"closed {1 - p_open:.0%}"
-    cv2.rectangle(image, (x1, y1), (x2, y2), color, 2)
-    cv2.putText(image, text, (x1, max(y1 - 6, 12)),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1)
-
-
 def _save_eye_crops(image, result) -> int:
     """Save both eye crops as the model sees them (grayscale, resized)."""
     from driverCheck.model import prepare_gray
@@ -226,7 +213,7 @@ def cmd_eyes(args: argparse.Namespace) -> int:
                 cv2.rectangle(image, result.face_box[:2], result.face_box[2:],
                               (255, 200, 0), 2)
                 for region, p in zip((result.left_eye, result.right_eye), probs):
-                    _draw_eye(image, region.box, p)
+                    draw_eye(image, region.box, p)
             else:
                 cv2.putText(image, "No face", (10, 30),
                             cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
@@ -256,6 +243,32 @@ def cmd_eyes(args: argparse.Namespace) -> int:
               f"({closed_frames / with_eyes:.1%} of frames with eyes found).")
         print(f"Average open confidence: {open_sum / with_eyes:.1%}")
     return 0 if frames else 1
+
+
+def cmd_monitor(args: argparse.Namespace) -> int:
+    # Imported here so other commands start fast and don't need PyTorch/MediaPipe.
+    from driverCheck.monitor import run_monitor
+
+    try:
+        return run_monitor(
+            camera=args.camera, video=args.video, model=args.model,
+            window_s=args.window, duration_s=args.duration,
+            display=not args.no_display, log=not args.no_log,
+        )
+    except (CameraError, ModelError) as err:
+        print(f"Error: {err}", file=sys.stderr)
+        return 1
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    from driverCheck.report import SessionError, build_report
+
+    try:
+        print(build_report(args.session))
+    except SessionError as err:
+        print(f"Error: {err}", file=sys.stderr)
+        return 1
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -314,6 +327,29 @@ def build_parser() -> argparse.ArgumentParser:
     p_eyes.add_argument("--max-frames", type=int, default=100,
                         help="frames to process with --no-display (default: 100)")
     p_eyes.set_defaults(func=cmd_eyes)
+
+    p_mon = sub.add_parser("monitor", help="monitor driver alertness live")
+    source = p_mon.add_mutually_exclusive_group()
+    source.add_argument("--camera", type=int, default=None,
+                        help="camera index (default: first working camera)")
+    source.add_argument("--video", type=str, default=None,
+                        help="use a video file instead of a camera")
+    p_mon.add_argument("--model", type=str, default=None,
+                       help="path to a trained model (default: models/eye_state.pt)")
+    p_mon.add_argument("--window", type=float, default=30.0,
+                       help="PERCLOS window in seconds (default: 30)")
+    p_mon.add_argument("--duration", type=float, default=None,
+                       help="stop after this many seconds of footage")
+    p_mon.add_argument("--no-display", action="store_true",
+                       help="no window; print alerts in the terminal only")
+    p_mon.add_argument("--no-log", action="store_true",
+                       help="don't write a session file")
+    p_mon.set_defaults(func=cmd_monitor)
+
+    p_rep = sub.add_parser("report", help="summarise a monitoring session")
+    p_rep.add_argument("--session", type=str, default=None,
+                       help="session CSV to report on (default: the most recent)")
+    p_rep.set_defaults(func=cmd_report)
 
     return parser
 
