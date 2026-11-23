@@ -1,1 +1,21 @@
-opencv-python
+# DriverCheck runtime dependencies.
+# Tested with Python 3.15.2 on Windows 11 and Fedora 45.
+#
+# PyTorch is installed separately, because the right build depends on the
+# machine (the default Linux wheel pulls in gigabytes of GPU libraries):
+#
+#   CPU only (any machine, enough to run the app):
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   NVIDIA GPU on Windows (only needed to train quickly):
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cu134
+#
+# Versions known to work: torch 2.15.0, torchvision 0.29.2.
+
+# sounddevice plays the alarm. On Linux it needs the PortAudio system library
+# (Fedora: sudo dnf install portaudio, Ubuntu: sudo apt install libportaudio2).
+# If sound isn't available, DriverCheck still runs with visual alerts only.
+
+opencv-contrib-python>=5.1
+mediapipe>=1.2
+numpy
+sounddevice

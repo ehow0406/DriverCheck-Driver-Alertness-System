@@ -59,8 +59,9 @@ def draw_no_face(image) -> None:
     _label(image, "No face found", (10, image.shape[0] - 14), 0.7, (60, 60, 255), 2, pad=6)
 
 
-def draw_hud(image, state: str, perclos: float | None, closed_s: float, t_s: float) -> None:
-    """Alert state, PERCLOS, and closure time; flashes a banner when critical."""
+def draw_hud(image, state: str, perclos: float | None, closed_s: float, t_s: float,
+             reason: str = "") -> None:
+    """Alert state, PERCLOS, closure time, and why; flashes a banner when critical."""
     color = STATE_COLORS[state]
     shown = "warming up..." if perclos is None else f"{perclos:.0%}"
     lines = [
@@ -68,9 +69,11 @@ def draw_hud(image, state: str, perclos: float | None, closed_s: float, t_s: flo
         (f"PERCLOS: {shown}", (10, 62), 0.6, WHITE, 1),
         (f"Eyes closed: {closed_s:.1f}s", (10, 86), 0.6, WHITE, 1),
     ]
+    if reason and state != "ALERT":
+        lines.append((f"Why: {reason}", (10, 110), 0.55, WHITE, 1))
     width = max(cv2.getTextSize(text, FONT, scale, th)[0][0]
                 for text, _, scale, _, th in lines)
-    _panel(image, 0, 0, width + 24, 98)          # one panel behind all three lines
+    _panel(image, 0, 0, width + 24, 98 + (24 if len(lines) > 3 else 0))  # one panel behind the text
     for text, origin, scale, text_color, thickness in lines:
         cv2.putText(image, text, origin, FONT, scale, text_color, thickness, cv2.LINE_AA)
 

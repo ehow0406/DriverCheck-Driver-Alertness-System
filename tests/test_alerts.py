@@ -1,4 +1,4 @@
-from driverCheck.alerts import AlertState, AlertStateMachine
+from driverCheck.alerts import AlertState, AlertStateMachine, Thresholds
 
 
 def run(machine, start_s, seconds, perclos, closed_s_fn, face_lost_s=0.0, fps=30):
@@ -37,7 +37,8 @@ def test_high_perclos_alone_raises_warning():
 
 
 def test_waking_after_a_microsleep_returns_straight_to_alert():
-    machine = AlertStateMachine()
+    hold = 1.0     # the test sets its own value, so it doesn't depend on the default
+    machine = AlertStateMachine(Thresholds(critical_recover_s=hold))
     run(machine, 0, 2.5, 0.30, lambda s: s)        # long closure -> CRITICAL
     assert machine.state == AlertState.CRITICAL
 
@@ -48,12 +49,27 @@ def test_waking_after_a_microsleep_returns_straight_to_alert():
         t += 1 / 30
     assert change is not None
     assert change.new == AlertState.ALERT and change.clear_history
-    assert 2.0 <= change.time_s - 3 < 2.5          # about two seconds, not instant
+    assert hold <= change.time_s - 3 < hold + 0.5  # after the hold time, not instant
 
     # The monitor clears the PERCLOS window at this point, so PERCLOS restarts
     # from "warming up" (None) and the state stays ALERT.
     assert run(machine, t, 3, None, lambda s: 0.0) == []
     assert machine.state == AlertState.ALERT
+
+
+def test_waking_is_acknowledged_even_when_perclos_is_still_critical():
+    hold = 1.0
+    machine = AlertStateMachine(Thresholds(critical_recover_s=hold))
+    run(machine, 0, 2.5, 0.40, lambda s: s)        # closure, and PERCLOS is critical too
+    assert machine.state == AlertState.CRITICAL
+
+    change, t = None, 3.0
+    while change is None and t < 10:
+        change = machine.update(t, 0.40, 0.0, 0.0)  # eyes open, PERCLOS still high
+        t += 1 / 30
+    assert change is not None
+    assert change.new == AlertState.ALERT and change.clear_history
+    assert hold <= change.time_s - 3 < hold + 0.5
 
 
 def test_critical_from_high_perclos_recovers_step_by_step():

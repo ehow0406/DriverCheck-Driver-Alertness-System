@@ -18,7 +18,7 @@ class FatigueTracker:
     """
 
     def __init__(self, window_s: float = 30.0, closed_threshold: float = 0.5,
-                 smoothing: float = 0.5, min_span_s: float = 5.0) -> None:
+                 smoothing: float = 0.5, min_span_s: float = 10.0) -> None:
         if window_s <= 0:
             raise ValueError("window_s must be positive")
         self.window_s = window_s

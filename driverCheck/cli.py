@@ -254,6 +254,7 @@ def cmd_monitor(args: argparse.Namespace) -> int:
             camera=args.camera, video=args.video, model=args.model,
             window_s=args.window, duration_s=args.duration,
             display=not args.no_display, log=not args.no_log,
+            sound=not args.mute,
         )
     except (CameraError, ModelError) as err:
         print(f"Error: {err}", file=sys.stderr)
@@ -344,6 +345,8 @@ def build_parser() -> argparse.ArgumentParser:
                        help="no window; print alerts in the terminal only")
     p_mon.add_argument("--no-log", action="store_true",
                        help="don't write a session file")
+    p_mon.add_argument("--mute", action="store_true",
+                       help="no sound alerts (visual alerts only)")
     p_mon.set_defaults(func=cmd_monitor)
 
     p_rep = sub.add_parser("report", help="summarise a monitoring session")

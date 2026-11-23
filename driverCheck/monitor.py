@@ -7,6 +7,7 @@ import sys
 import cv2
 
 from driverCheck.alerts import AlertStateMachine, StateChange
+from driverCheck.audio import AlarmPlayer
 from driverCheck.classifier import EyeClassifier
 from driverCheck.display import draw_eye, draw_face_box, draw_hud, draw_no_face
 from driverCheck.face import FaceDetector
@@ -27,7 +28,7 @@ def _announce(change: StateChange) -> None:
 def run_monitor(*, camera: int | None = None, video: str | None = None,
                 model: str | None = None, window_s: float = 30.0,
                 duration_s: float | None = None, display: bool = True,
-                log: bool = True) -> int:
+                log: bool = True, sound: bool = True) -> int:
     """Run until the video ends, `duration_s` passes, or the user presses 'q'.
 
     Raises CameraError / ModelError if a camera or model can't be set up.
@@ -43,9 +44,12 @@ def run_monitor(*, camera: int | None = None, video: str | None = None,
     tracker = FatigueTracker(window_s=window_s)
     machine = AlertStateMachine()
     logger = SessionLogger() if log else None
+    alarm = AlarmPlayer(enabled=sound)
+    if sound and not alarm.available:
+        print(f"Sound alerts unavailable ({alarm.reason}); using visual alerts only.")
 
-    print("Monitoring started." + (" Keys: 'r' resets, 'q' quits." if display else
-                                   " Press Ctrl+C to stop."))
+    keys = "Keys: 'r' resets, " + ("'m' mutes, " if alarm.available else "") + "'q' quits."
+    print("Monitoring started. " + (keys if display else "Press Ctrl+C to stop."))
     if logger:
         print(f"Logging to {logger.path}")
 
@@ -74,6 +78,7 @@ def run_monitor(*, camera: int | None = None, video: str | None = None,
             change = machine.update(t, tracker.perclos, tracker.closed_s, tracker.face_lost_s)
             if change is not None:
                 _announce(change)
+                alarm.on_change(change)
                 if change.clear_history:
                     tracker.clear_window()
             if logger:
@@ -88,7 +93,8 @@ def run_monitor(*, camera: int | None = None, video: str | None = None,
                         draw_eye(image, region.box, p)
                 else:
                     draw_no_face(image)
-                draw_hud(image, machine.state.name, tracker.perclos, tracker.closed_s, t)
+                draw_hud(image, machine.state.name, tracker.perclos, tracker.closed_s, t,
+                         machine.reason)
                 cv2.imshow("DriverCheck - monitor", image)
                 key = cv2.waitKey(1) & 0xFF
                 if key == ord("q"):
@@ -96,13 +102,17 @@ def run_monitor(*, camera: int | None = None, video: str | None = None,
                 if key == ord("r"):
                     tracker.reset()
                     machine.reset()
+                    alarm.stop()
                     print(f"[{_clock(t)}] Reset.")
+                if key == ord("m") and alarm.available:
+                    print("Sound muted." if alarm.toggle_mute() else "Sound on.")
     except KeyboardInterrupt:
         print("\nStopped.")
     except cv2.error as err:
         print(f"Display error: {err}\nTry --no-display.", file=sys.stderr)
         return 1
     finally:
+        alarm.stop()
         source.release()
         detector.close()
         cv2.destroyAllWindows()

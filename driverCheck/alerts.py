@@ -24,7 +24,7 @@ class Thresholds:
     critical_closure_s: float = 2.0
     face_lost_s: float = 3.0          # driver not visible for this long -> warning
     recover_s: float = 2.0            # how long things must improve before stepping down
-    critical_recover_s: float = 2.0   # eyes open this long after a closure-triggered
+    critical_recover_s: float = 1.0   # eyes open this long after a closure-triggered
                                       # CRITICAL -> straight back to ALERT
 
 
@@ -77,6 +77,23 @@ class AlertStateMachine:
         th = self.thresholds
         target, reason = self._target(perclos, closed_s, face_lost_s)
 
+        # A driver who wakes up after a long eye closure (CRITICAL) and keeps
+        # their eyes open, visibly, for a moment has responded to the alarm:
+        # go straight back to ALERT and forget the old closures. This holds
+        # even if PERCLOS is still high, because that PERCLOS comes mostly from
+        # the very closure being acknowledged, and keeping the siren on would
+        # only punish the driver for waking up.
+        if (self.state == AlertState.CRITICAL and self._critical_from_closure
+                and closed_s < th.warn_closure_s and face_lost_s < th.face_lost_s):
+            if self._recovering_since is None:
+                self._recovering_since = t_s
+            if t_s - self._recovering_since >= th.critical_recover_s:
+                self._recovering_since = None
+                return self._change(t_s, AlertState.ALERT, "driver responded",
+                                    clear_history=True)
+            self.reason = "eyes open, confirming"
+            return None
+
         if target >= self.state:
             self._recovering_since = None
             if target == AlertState.CRITICAL and closed_s >= th.critical_closure_s:
@@ -88,27 +105,12 @@ class AlertStateMachine:
             self.reason = reason
             return None
 
-        # Conditions are better than the current state.
+        # Conditions are better than the current state: step down one level,
+        # but only after they've stayed better for recover_s.
         if self._recovering_since is None:
             self._recovering_since = t_s
             return None
-        elapsed = t_s - self._recovering_since
-
-        # A driver who wakes up after a long eye closure (CRITICAL) and keeps
-        # their eyes open, visibly, for a moment has responded to the alarm:
-        # go straight back to ALERT and forget the old closures, otherwise the
-        # PERCLOS window would hold the state at WARNING for up to window_s.
-        if (self.state == AlertState.CRITICAL and self._critical_from_closure
-                and closed_s < th.warn_closure_s and face_lost_s < th.face_lost_s):
-            if elapsed >= th.critical_recover_s:
-                self._recovering_since = None
-                return self._change(t_s, AlertState.ALERT, "driver responded",
-                                    clear_history=True)
-            return None
-
-        # Otherwise step down one level, after conditions have stayed better
-        # for recover_s.
-        if elapsed >= th.recover_s:
+        if t_s - self._recovering_since >= th.recover_s:
             self._recovering_since = t_s
             new = AlertState(self.state - 1)
             return self._change(t_s, new,

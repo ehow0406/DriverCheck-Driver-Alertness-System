@@ -18,7 +18,7 @@ def test_perclos_unavailable_during_warmup():
 
 def test_steady_open_eyes_give_zero_perclos():
     tracker = FatigueTracker(window_s=30)
-    feed(tracker, 0, 10, 1.0)
+    feed(tracker, 0, 12, 1.0)
     assert tracker.perclos == 0.0
     assert tracker.closed_s == 0.0
 
@@ -65,8 +65,16 @@ def test_reset_clears_window_but_keeps_longest_closure():
 
 def test_clear_window_discards_history_but_keeps_longest_closure():
     tracker = FatigueTracker()
-    feed(tracker, 0, 10, 0.0)
+    feed(tracker, 0, 12, 0.0)
     assert tracker.perclos == 1.0
     tracker.clear_window()
     assert tracker.perclos is None
-    assert tracker.longest_closure_s >= 9.5
+    assert tracker.longest_closure_s >= 11.5
+
+
+def test_perclos_needs_ten_seconds_of_data_before_it_is_trusted():
+    tracker = FatigueTracker(window_s=30)
+    feed(tracker, 0, 8, 0.0)
+    assert tracker.perclos is None
+    feed(tracker, 8, 4, 0.0)
+    assert tracker.perclos is not None
