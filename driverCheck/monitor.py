@@ -1,4 +1,5 @@
-"""The live monitoring loop: camera -> face -> eye state -> fatigue -> alerts."""
+"""The live monitoring command: sets everything up, then runs the pipeline on a
+worker thread while the main thread shows the window and reads the keyboard."""
 
 from __future__ import annotations
 
@@ -6,23 +7,15 @@ import sys
 
 import cv2
 
-from driverCheck.alerts import AlertStateMachine, StateChange
+from driverCheck.alerts import AlertStateMachine
 from driverCheck.audio import AlarmPlayer
 from driverCheck.classifier import EyeClassifier
-from driverCheck.display import draw_eye, draw_face_box, draw_hud, draw_no_face
+from driverCheck.display import DisplayWindow
 from driverCheck.face import FaceDetector
 from driverCheck.frames import FrameSource
 from driverCheck.metrics import FatigueTracker
+from driverCheck.pipeline import MonitorWorker
 from driverCheck.session import SessionLogger
-
-
-def _clock(seconds: float) -> str:
-    minutes, secs = divmod(int(seconds), 60)
-    return f"{minutes:02d}:{secs:02d}"
-
-
-def _announce(change: StateChange) -> None:
-    print(f"[{_clock(change.time_s)}] {change.new.name:<8} {change.reason}")
 
 
 def run_monitor(*, camera: int | None = None, video: str | None = None,
@@ -48,70 +41,45 @@ def run_monitor(*, camera: int | None = None, video: str | None = None,
     if sound and not alarm.available:
         print(f"Sound alerts unavailable ({alarm.reason}); using visual alerts only.")
 
-    keys = "Keys: 'r' resets, " + ("'m' mutes, " if alarm.available else "") + "'q' quits."
+    keys = ("Keys: 'r' resets, " + ("'m' mutes, " if alarm.available else "")
+            + "'f' fullscreen, 'q' quits. The window can be resized.")
     print("Monitoring started. " + (keys if display else "Press Ctrl+C to stop."))
     if logger:
         print(f"Logging to {logger.path}")
 
-    frames = 0
+    worker = MonitorWorker(source=source, detector=detector, classifier=classifier,
+                           tracker=tracker, machine=machine, alarm=alarm,
+                           logger=logger, display=display, duration_s=duration_s)
+    window = DisplayWindow("DriverCheck - monitor")
+    exit_code = 0
+    worker.start()
     try:
-        while True:
-            frame = source.read()
-            if frame is None:
+        while not worker.finished.is_set():
+            if not display:
+                worker.finished.wait(0.2)
+                continue
+            snapshot = worker.shared.take(timeout=0.05)
+            if snapshot is not None:
+                window.show_snapshot(snapshot)
+            else:
+                window.refresh()      # redraw at once if the window was resized
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord("q"):
                 break
-            t = frame.timestamp_ms / 1000.0
-            if duration_s is not None and t >= duration_s:
-                break
-            frames += 1
-
-            result = detector.detect(frame.image, frame.timestamp_ms)
-            probs: list = []
-            p_open = None
-            if result is not None:
-                crops = [result.left_eye.crop(frame.image), result.right_eye.crop(frame.image)]
-                probs = classifier.predict_open(crops)
-                valid = [p for p in probs if p is not None]
-                if valid:
-                    p_open = sum(valid) / len(valid)
-
-            tracker.update(t, p_open)
-            change = machine.update(t, tracker.perclos, tracker.closed_s, tracker.face_lost_s)
-            if change is not None:
-                _announce(change)
-                alarm.on_change(change)
-                if change.clear_history:
-                    tracker.clear_window()
-            if logger:
-                logger.log(t, machine.state.name, tracker.perclos, tracker.closed_s,
-                           tracker.longest_closure_s, tracker.p_open, p_open is not None)
-
-            if display:
-                image = frame.image
-                if result is not None:
-                    draw_face_box(image, result.face_box)
-                    for region, p in zip((result.left_eye, result.right_eye), probs):
-                        draw_eye(image, region.box, p)
-                else:
-                    draw_no_face(image)
-                draw_hud(image, machine.state.name, tracker.perclos, tracker.closed_s, t,
-                         machine.reason)
-                cv2.imshow("DriverCheck - monitor", image)
-                key = cv2.waitKey(1) & 0xFF
-                if key == ord("q"):
-                    break
-                if key == ord("r"):
-                    tracker.reset()
-                    machine.reset()
-                    alarm.stop()
-                    print(f"[{_clock(t)}] Reset.")
-                if key == ord("m") and alarm.available:
-                    print("Sound muted." if alarm.toggle_mute() else "Sound on.")
+            if key == ord("f"):
+                window.toggle_fullscreen()
+            if key == ord("r"):
+                worker.reset_event.set()
+            if key == ord("m") and alarm.available:
+                worker.mute_event.set()
     except KeyboardInterrupt:
         print("\nStopped.")
     except cv2.error as err:
         print(f"Display error: {err}\nTry --no-display.", file=sys.stderr)
-        return 1
+        exit_code = 1
     finally:
+        worker.stop_event.set()
+        worker.join(timeout=5)
         alarm.stop()
         source.release()
         detector.close()
@@ -119,8 +87,11 @@ def run_monitor(*, camera: int | None = None, video: str | None = None,
         if logger:
             logger.close()
 
-    print(f"\nProcessed {frames} frames.")
+    if worker.error is not None:
+        raise worker.error
+
+    print(f"\nProcessed {worker.frames} frames.")
     if logger:
         print(f"Session saved to {logger.path}")
         print("View the summary with: python main.py report")
-    return 0
+    return exit_code

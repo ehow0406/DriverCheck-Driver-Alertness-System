@@ -10,7 +10,7 @@ from pathlib import Path
 import cv2
 
 from driverCheck.camera import CameraError, list_cameras, open_camera
-from driverCheck.display import draw_eye
+from driverCheck.display import DisplayWindow, draw_eye
 from driverCheck.models import EYE_MODEL_NAME, ModelError, models_dir
 
 
@@ -42,7 +42,9 @@ def cmd_preview(args: argparse.Namespace) -> int:
             print(f"Camera OK: captured one {w}x{h} frame.")
             return 0
 
-        print("Showing live preview. Press 'q' in the window to quit.")
+        print("Showing live preview. Keys: 'f' fullscreen, 'q' quits. "
+              "The window can be resized.")
+        window = DisplayWindow("DriverCheck - camera preview")
         last = time.perf_counter()
         fps = 0.0
         while True:
@@ -56,9 +58,12 @@ def cmd_preview(args: argparse.Namespace) -> int:
             last = now
             cv2.putText(frame, f"{fps:.0f} FPS", (10, 30),
                         cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
-            cv2.imshow("DriverCheck - camera preview", frame)
-            if cv2.waitKey(1) & 0xFF == ord("q"):
+            window.show(frame)
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord("q"):
                 return 0
+            if key == ord("f"):
+                window.toggle_fullscreen()
     except cv2.error as err:
         print(f"Display error: {err}\nTry --no-display.", file=sys.stderr)
         return 1
@@ -80,9 +85,10 @@ def cmd_detect(args: argparse.Namespace) -> int:
         return 1
 
     seen = total = 0
+    window = DisplayWindow("DriverCheck - face detection")
     try:
         if not args.no_display:
-            print("Showing face/eye detection. Press 'q' in the window to quit.")
+            print("Showing face/eye detection. Keys: 'f' fullscreen, 'q' quits.")
         while True:
             frame = source.read()
             if frame is None:
@@ -106,9 +112,12 @@ def cmd_detect(args: argparse.Namespace) -> int:
             else:
                 cv2.putText(image, "No face", (10, 30),
                             cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
-            cv2.imshow("DriverCheck - face detection", image)
-            if cv2.waitKey(1) & 0xFF == ord("q"):
+            window.show(image)
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord("q"):
                 break
+            if key == ord("f"):
+                window.toggle_fullscreen()
     except cv2.error as err:
         print(f"Display error: {err}\nTry --no-display.", file=sys.stderr)
         return 1
@@ -179,11 +188,13 @@ def cmd_eyes(args: argparse.Namespace) -> int:
         print(f"Model loaded (balanced accuracy on unseen MRL subjects: "
               f"{metrics['test_balanced_accuracy']:.1%}).")
     if not args.no_display:
-        print("Showing live eye state. Keys: 's' saves the eye crops, 'q' quits.")
+        print("Showing live eye state. Keys: 's' saves the eye crops, "
+              "'f' fullscreen, 'q' quits.")
 
     frames = with_eyes = closed_frames = 0
     open_sum = 0.0
     fps, last = 0.0, time.perf_counter()
+    window = DisplayWindow("DriverCheck - eye state")
     try:
         while True:
             frame = source.read()
@@ -222,11 +233,13 @@ def cmd_eyes(args: argparse.Namespace) -> int:
             last = now
             cv2.putText(image, f"{fps:.0f} FPS", (10, image.shape[0] - 10),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1)
-            cv2.imshow("DriverCheck - eye state", image)
+            window.show(image)
 
             key = cv2.waitKey(1) & 0xFF
             if key == ord("q"):
                 break
+            if key == ord("f"):
+                window.toggle_fullscreen()
             if key == ord("s") and result is not None:
                 print(f"Saved {_save_eye_crops(frame.image, result)} crop(s) to captures/")
     except cv2.error as err:
