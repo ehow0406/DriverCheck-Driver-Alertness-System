@@ -23,7 +23,6 @@ EYE_CROP_SCALE = 1.5
 
 Box = tuple[int, int, int, int]  # x1, y1, x2, y2 in pixels
 
-
 @dataclass(frozen=True)
 class EyeRegion:
     box: Box
@@ -32,13 +31,11 @@ class EyeRegion:
         x1, y1, x2, y2 = self.box
         return image[y1:y2, x1:x2]
 
-
 @dataclass(frozen=True)
 class FaceResult:
     face_box: Box
     left_eye: EyeRegion
     right_eye: EyeRegion
-
 
 def _eye_region(landmarks, indices, width: int, height: int) -> EyeRegion:
     xs = [landmarks[i].x * width for i in indices]
@@ -50,7 +47,6 @@ def _eye_region(landmarks, indices, width: int, height: int) -> EyeRegion:
     x2 = int(min(cx + side / 2, width))
     y2 = int(min(cy + side / 2, height))
     return EyeRegion(box=(x1, y1, x2, y2))
-
 
 @contextlib.contextmanager
 def _quiet_native_stderr():
@@ -70,7 +66,6 @@ def _quiet_native_stderr():
         os.dup2(saved, stderr_fd)
         os.close(saved)
         os.close(devnull)
-
 
 class FaceDetector:
     """Finds one face per frame and returns boxes for the face and both eyes."""

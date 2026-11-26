@@ -9,13 +9,11 @@ from pathlib import Path
 CSV_FIELDS = ["time_s", "state", "perclos", "closed_s",
               "longest_closure_s", "p_open", "face_found"]
 
-
 def sessions_dir() -> Path:
     """The `sessions/` folder at the project root (created on demand)."""
     directory = Path(__file__).resolve().parent.parent / "sessions"
     directory.mkdir(exist_ok=True)
     return directory
-
 
 class SessionLogger:
     """Appends one row every `interval_s` seconds and flushes it immediately,

@@ -3,7 +3,6 @@ import pytest
 from driverCheck.report import SessionError, build_report
 from driverCheck.session import SessionLogger
 
-
 def make_session(tmp_path):
     with SessionLogger(tmp_path, interval_s=0.5) as log:
         for i in range(0, 240):                      # 120 s sampled at 2 Hz
@@ -13,7 +12,6 @@ def make_session(tmp_path):
             log.log(t, state, perclos, 0.0, 2.7 if t >= 85 else 0.0, 0.9, True)
     return log.path
 
-
 def test_report_summarises_a_session(tmp_path):
     text = build_report(make_session(tmp_path))
     assert "Duration: 2:00" in text
@@ -21,18 +19,15 @@ def test_report_summarises_a_session(tmp_path):
     assert "Longest continuous eye closure: 2.7 s" in text
     assert "Fatigue timeline" in text
 
-
 def test_missing_session_is_a_clear_error(tmp_path):
     with pytest.raises(SessionError):
         build_report(tmp_path / "nope.csv")
-
 
 def test_empty_session_is_rejected(tmp_path):
     path = tmp_path / "session_20260101_000000.csv"
     path.write_text("time_s,state,perclos,closed_s,longest_closure_s,p_open,face_found\n")
     with pytest.raises(SessionError):
         build_report(path)
-
 
 def test_damaged_last_row_is_skipped(tmp_path):
     path = make_session(tmp_path)

@@ -6,7 +6,6 @@ from pathlib import Path
 
 __version__ = "0.1.0"
 
-
 def _configure_qt_on_linux() -> None:
     """Quiet the Qt library bundled with OpenCV's pip wheel on Linux.
 
@@ -40,6 +39,5 @@ def _configure_qt_on_linux() -> None:
         if Path(directory).is_dir():
             os.environ["QT_QPA_FONTDIR"] = directory
             break
-
 
 _configure_qt_on_linux()

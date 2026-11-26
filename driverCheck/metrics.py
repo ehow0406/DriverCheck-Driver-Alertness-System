@@ -1,4 +1,5 @@
-"""Fatigue metrics computed from a stream of per-frame eye readings.
+"""
+Fatigue metrics computed from a stream of per-frame eye readings.
 
 Pure logic with no camera, model, or OpenCV dependency, so it is easy to test.
 Times are in seconds on whatever clock the frame source provides.
@@ -8,9 +9,9 @@ from __future__ import annotations
 
 from collections import deque
 
-
 class FatigueTracker:
-    """Tracks PERCLOS and continuous eye closure from P(open) readings.
+    """
+    Tracks PERCLOS and continuous eye closure from P(open) readings.
 
     PERCLOS is the fraction of recent time the eyes were closed. It is
     unavailable (None) until the window holds a few seconds of data, so the

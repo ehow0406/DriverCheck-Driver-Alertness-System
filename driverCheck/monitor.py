@@ -17,7 +17,6 @@ from driverCheck.metrics import FatigueTracker
 from driverCheck.pipeline import MonitorWorker
 from driverCheck.session import SessionLogger
 
-
 def run_monitor(*, camera: int | None = None, video: str | None = None,
                 model: str | None = None, window_s: float = 30.0,
                 duration_s: float | None = None, display: bool = True,

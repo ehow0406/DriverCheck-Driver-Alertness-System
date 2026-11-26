@@ -1,4 +1,5 @@
-"""The eye-state classifier: a small CNN that decides open vs. closed.
+"""
+The eye-state classifier: a small CNN that decides open vs. closed.
 
 Training and live monitoring both import this module, so the architecture and
 preprocessing can't drift apart between them. Normalisation lives inside the
@@ -19,11 +20,9 @@ IMG_SIZE = 96                    # eye crops are resized to IMG_SIZE x IMG_SIZE
 LABELS = ("closed", "open")      # index 0 = closed, 1 = open (same as MRL Eye)
 ARCH = "mobilenet_v3_small"
 
-
 def prepare_gray(gray: np.ndarray) -> np.ndarray:
     """Resize a single-channel uint8 eye image to the model's input size."""
     return cv2.resize(gray, (IMG_SIZE, IMG_SIZE), interpolation=cv2.INTER_AREA)
-
 
 class EyeStateNet(nn.Module):
     """Input: (N, 1, H, W) grayscale floats in [0, 1]. Output: 2 logits."""
@@ -43,7 +42,6 @@ class EyeStateNet(nn.Module):
         x = (x - self.mean) / self.std
         return self.backbone(x)
 
-
 def save_checkpoint(model: EyeStateNet, path: Path, metrics: dict) -> None:
     """Save weights plus the settings needed to rebuild the same pipeline."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -57,7 +55,6 @@ def save_checkpoint(model: EyeStateNet, path: Path, metrics: dict) -> None:
         },
         path,
     )
-
 
 def load_model(path: Path, device: str = "cpu") -> tuple[EyeStateNet, dict]:
     """Load a checkpoint on any machine (GPU-trained models open on CPU)."""

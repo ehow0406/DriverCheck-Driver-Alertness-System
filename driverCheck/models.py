@@ -13,17 +13,14 @@ FACE_MODEL_URL = (
     "face_landmarker/face_landmarker/float16/1/face_landmarker.task"
 )
 
-
 class ModelError(RuntimeError):
     """Raised when a required model file is missing and can't be downloaded."""
-
 
 def models_dir() -> Path:
     """The `models/` folder at the project root (created on demand)."""
     directory = Path(__file__).resolve().parent.parent / "models"
     directory.mkdir(exist_ok=True)
     return directory
-
 
 def ensure_face_model() -> Path:
     """Return the path to the face landmarker model, downloading it if needed."""

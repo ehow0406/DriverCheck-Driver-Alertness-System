@@ -1,4 +1,5 @@
-"""A single frame source for both live webcams and video files.
+"""
+A single frame source for both live webcams and video files.
 
 The rest of the application reads frames through `FrameSource` and never needs
 to know whether they come from a camera or a recorded file, which also makes
@@ -16,16 +17,13 @@ import numpy as np
 
 from driverCheck.camera import CameraError, open_camera
 
-
 class FrameSourceError(CameraError):
     """Raised when a video file or camera cannot be used as a frame source."""
-
 
 @dataclass(frozen=True)
 class Frame:
     image: np.ndarray   # BGR, as produced by OpenCV
     timestamp_ms: int   # strictly increasing within one source
-
 
 class FrameSource:
     """Read frames from a webcam (`camera`) or a video file (`video`)."""

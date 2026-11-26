@@ -11,7 +11,6 @@ import torch
 from driverCheck.model import load_model, prepare_gray
 from driverCheck.models import EYE_MODEL_NAME, ModelError, models_dir
 
-
 class EyeClassifier:
     """Wraps a trained model: give it BGR eye crops, get back P(eye is open)."""
 

@@ -13,10 +13,8 @@ STATE_ORDER = {"ALERT": 0, "WARNING": 1, "CRITICAL": 2}
 TIMELINE_FULL_BAR = 0.5   # a full bar means PERCLOS of 50% or more
 BAR_WIDTH = 20
 
-
 class SessionError(RuntimeError):
     """Raised when a session file can't be found or read."""
-
 
 @dataclass(frozen=True)
 class Row:
@@ -27,11 +25,9 @@ class Row:
     longest_closure_s: float
     face_found: bool
 
-
 def latest_session() -> Path | None:
     files = sorted(sessions_dir().glob("session_*.csv"))
     return files[-1] if files else None
-
 
 def load_session(path: Path) -> list[Row]:
     try:
@@ -56,11 +52,9 @@ def load_session(path: Path) -> list[Row]:
         raise SessionError(f"{path} contains no usable data.")
     return rows
 
-
 def _mmss(seconds: float) -> str:
     minutes, secs = divmod(int(round(seconds)), 60)
     return f"{minutes}:{secs:02d}"
-
 
 def _started(path: Path) -> str:
     try:
@@ -68,7 +62,6 @@ def _started(path: Path) -> str:
         return stamp.strftime("%Y-%m-%d %H:%M:%S")
     except ValueError:
         return "unknown"
-
 
 def format_report(path: Path, rows: list[Row]) -> str:
     duration = rows[-1].time_s - rows[0].time_s
@@ -127,7 +120,6 @@ def format_report(path: Path, rows: list[Row]) -> str:
         shown = "  n/a" if average is None else f"{average:>4.0%}"
         lines.append(f"  {span:<11}|{'#' * filled:<{BAR_WIDTH}}| {shown}  {worst}")
     return "\n".join(lines)
-
 
 def build_report(path: Path | str | None = None) -> str:
     """Report on `path`, or on the most recent session if none is given."""

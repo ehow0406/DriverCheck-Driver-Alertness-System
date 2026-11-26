@@ -1,4 +1,5 @@
-"""The alert state machine: ALERT -> WARNING -> CRITICAL, with hysteresis.
+"""
+The alert state machine: ALERT -> WARNING -> CRITICAL, with hysteresis.
 
 Escalation is immediate, but the state only steps back down after conditions
 have stayed better for `recover_s` seconds, so alerts don't flicker.
@@ -9,12 +10,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import IntEnum
 
-
 class AlertState(IntEnum):
     ALERT = 0      # the driver is alert (normal)
     WARNING = 1
     CRITICAL = 2
-
 
 @dataclass(frozen=True)
 class Thresholds:
@@ -27,7 +26,6 @@ class Thresholds:
     critical_recover_s: float = 1.0   # eyes open this long after a closure-triggered
                                       # CRITICAL -> straight back to ALERT
 
-
 @dataclass(frozen=True)
 class StateChange:
     time_s: float
@@ -35,7 +33,6 @@ class StateChange:
     new: AlertState
     reason: str
     clear_history: bool = False   # caller should clear the PERCLOS window
-
 
 class AlertStateMachine:
     def __init__(self, thresholds: Thresholds | None = None) -> None:

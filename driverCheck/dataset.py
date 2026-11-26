@@ -1,4 +1,5 @@
-"""Loading the MRL Eye dataset and splitting it by subject.
+"""
+Loading the MRL Eye dataset and splitting it by subject.
 
 MRL file names look like  s0001_01842_0_0_1_0_0_01.png  with fields
 subject, image id, gender, glasses, eye state (0 closed / 1 open),
@@ -22,17 +23,14 @@ from driverCheck.model import prepare_gray
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg"}
 FOLDER_LABELS = {"awake": 1, "sleepy": 0}  # used only as a sanity check
 
-
 class DatasetError(RuntimeError):
     """Raised when the dataset is missing or doesn't look as expected."""
-
 
 @dataclass(frozen=True)
 class Sample:
     path: Path
     subject: str
     label: int  # 0 = closed, 1 = open
-
 
 def parse_mrl_filename(name: str) -> tuple[str, int] | None:
     """Return (subject, eye_state) from an MRL file name, or None."""
@@ -41,13 +39,11 @@ def parse_mrl_filename(name: str) -> tuple[str, int] | None:
         return None
     return parts[0], int(parts[4])
 
-
 def _folder_label(path: Path) -> int | None:
     for part in reversed(path.parts[:-1]):
         if part.lower() in FOLDER_LABELS:
             return FOLDER_LABELS[part.lower()]
     return None
-
 
 def scan_samples(data_dir: Path | str) -> list[Sample]:
     """Find every labelled image under `data_dir`, ignoring any train/val/test folders."""
@@ -81,7 +77,6 @@ def scan_samples(data_dir: Path | str) -> list[Sample]:
         )
     return samples
 
-
 def split_by_subject(
     samples: list[Sample], val_subjects: int = 6, test_subjects: int = 5, seed: int = 42
 ) -> tuple[list[Sample], list[Sample], list[Sample]]:
@@ -97,7 +92,6 @@ def split_by_subject(
         (test if s.subject in test_set else val if s.subject in val_set else train).append(s)
     return train, val, test
 
-
 def load_arrays(samples: list[Sample]) -> tuple[torch.Tensor, torch.Tensor]:
     """Read images into memory: uint8 tensor (N, 1, H, W) and int64 labels."""
     images, labels = [], []
@@ -112,7 +106,6 @@ def load_arrays(samples: list[Sample]) -> tuple[torch.Tensor, torch.Tensor]:
             print(f"  loaded {i}/{len(samples)} images")
     x = torch.from_numpy(np.stack(images)).unsqueeze(1)
     return x, torch.tensor(labels, dtype=torch.long)
-
 
 def augment_batch(x: torch.Tensor) -> torch.Tensor:
     """Random augmentation for a (N, 1, H, W) batch in [0, 1], done on-device.

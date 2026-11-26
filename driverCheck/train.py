@@ -15,7 +15,6 @@ from driverCheck.dataset import (
 )
 from driverCheck.model import EyeStateNet, LABELS, save_checkpoint
 
-
 @torch.no_grad()
 def evaluate(model, x, y, device, batch_size: int = 512):
     """Return (accuracy, confusion matrix). Rows = true label, cols = predicted."""
@@ -29,11 +28,9 @@ def evaluate(model, x, y, device, batch_size: int = 512):
     confusion = [[int(((y == t) & (pred == p)).sum()) for p in (0, 1)] for t in (0, 1)]
     return accuracy, confusion
 
-
 def recalls(confusion):
     """Per-class recall: the share of closed (and of open) eyes classified correctly."""
     return tuple(row[i] / max(sum(row), 1) for i, row in enumerate(confusion))
-
 
 def format_confusion(confusion) -> str:
     """Plain-language table: what the eye really was vs. what the model said."""
@@ -58,10 +55,8 @@ def format_confusion(confusion) -> str:
     ]
     return "\n".join(lines)
 
-
 def _subsample(samples, limit, rng):
     return samples if limit is None or len(samples) <= limit else rng.sample(samples, limit)
-
 
 def train_eye_model(
     data_dir: Path, output: Path, epochs: int = 8, batch_size: int = 128,

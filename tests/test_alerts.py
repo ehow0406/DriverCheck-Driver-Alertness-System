@@ -1,6 +1,5 @@
 from driverCheck.alerts import AlertState, AlertStateMachine, Thresholds
 
-
 def run(machine, start_s, seconds, perclos, closed_s_fn, face_lost_s=0.0, fps=30):
     changes = []
     for i in range(int(seconds * fps)):
@@ -10,18 +9,15 @@ def run(machine, start_s, seconds, perclos, closed_s_fn, face_lost_s=0.0, fps=30
             changes.append(change)
     return changes
 
-
 def test_normal_conditions_stay_alert():
     machine = AlertStateMachine()
     assert run(machine, 0, 10, 0.05, lambda s: 0.0) == []
     assert machine.state == AlertState.ALERT
 
-
 def test_a_short_blink_does_not_raise_an_alert():
     machine = AlertStateMachine()
     run(machine, 0, 0.4, 0.05, lambda s: s)       # 0.4 s closure
     assert machine.state == AlertState.ALERT
-
 
 def test_long_closure_escalates_warning_then_critical():
     machine = AlertStateMachine()
@@ -29,12 +25,10 @@ def test_long_closure_escalates_warning_then_critical():
     assert [c.new for c in changes] == [AlertState.WARNING, AlertState.CRITICAL]
     assert machine.state == AlertState.CRITICAL
 
-
 def test_high_perclos_alone_raises_warning():
     machine = AlertStateMachine()
     run(machine, 0, 1, 0.25, lambda s: 0.0)
     assert machine.state == AlertState.WARNING
-
 
 def test_waking_after_a_microsleep_returns_straight_to_alert():
     hold = 1.0     # the test sets its own value, so it doesn't depend on the default
@@ -56,7 +50,6 @@ def test_waking_after_a_microsleep_returns_straight_to_alert():
     assert run(machine, t, 3, None, lambda s: 0.0) == []
     assert machine.state == AlertState.ALERT
 
-
 def test_waking_is_acknowledged_even_when_perclos_is_still_critical():
     hold = 1.0
     machine = AlertStateMachine(Thresholds(critical_recover_s=hold))
@@ -71,7 +64,6 @@ def test_waking_is_acknowledged_even_when_perclos_is_still_critical():
     assert change.new == AlertState.ALERT and change.clear_history
     assert hold <= change.time_s - 3 < hold + 0.5
 
-
 def test_critical_from_high_perclos_recovers_step_by_step():
     machine = AlertStateMachine()
     run(machine, 0, 1, 0.40, lambda s: 0.0)        # CRITICAL purely from PERCLOS
@@ -80,7 +72,6 @@ def test_critical_from_high_perclos_recovers_step_by_step():
     assert [c.new for c in changes] == [AlertState.WARNING, AlertState.ALERT]
     assert not any(c.clear_history for c in changes)
 
-
 def test_a_missing_face_does_not_count_as_responding():
     machine = AlertStateMachine()
     run(machine, 0, 2.5, 0.05, lambda s: s)        # CRITICAL from a long closure
@@ -88,12 +79,10 @@ def test_a_missing_face_does_not_count_as_responding():
     assert [c.new for c in changes] == [AlertState.WARNING]
     assert not any(c.clear_history for c in changes)
 
-
 def test_missing_driver_raises_warning():
     machine = AlertStateMachine()
     run(machine, 0, 1, None, lambda s: 0.0, face_lost_s=4.0)
     assert machine.state == AlertState.WARNING
-
 
 def test_reset_returns_to_alert():
     machine = AlertStateMachine()

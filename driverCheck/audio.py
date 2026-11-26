@@ -1,4 +1,5 @@
-"""Sound alerts: a short double beep for WARNING, a looping siren for CRITICAL.
+"""
+Sound alerts: a short double beep for WARNING, a looping siren for CRITICAL.
 
 Sound is always optional. If no audio device is available, or playback fails
 at any point, the player disables itself and the monitor carries on with its
@@ -10,7 +11,6 @@ from __future__ import annotations
 import numpy as np
 
 from driverCheck.alerts import AlertState, StateChange
-
 
 def make_tone(freq_hz: float, seconds: float, samplerate: int,
               volume: float = 0.5, fade_s: float = 0.01) -> np.ndarray:
@@ -25,13 +25,11 @@ def make_tone(freq_hz: float, seconds: float, samplerate: int,
         wave = wave * envelope
     return (volume * wave).astype(np.float32)
 
-
 def make_warning_sound(samplerate: int) -> np.ndarray:
     """Two short, moderate beeps."""
     beep = make_tone(880, 0.15, samplerate, volume=0.35)
     gap = np.zeros(int(0.10 * samplerate), dtype=np.float32)
     return np.concatenate([beep, gap, beep])
-
 
 def make_critical_sound(samplerate: int) -> np.ndarray:
     """One cycle of a two-tone siren. It is played in a loop, and every tone
@@ -41,9 +39,9 @@ def make_critical_sound(samplerate: int) -> np.ndarray:
         make_tone(1500, 0.25, samplerate, volume=0.7),
     ])
 
-
 class SoundDeviceBackend:
-    """Plays through the system's default output device using `sounddevice`.
+    """
+    Plays through the system's default output device using `sounddevice`.
 
     A thin wrapper so the alarm logic can be tested with a fake backend.
     Raises if the library or an output device isn't available.
@@ -59,7 +57,6 @@ class SoundDeviceBackend:
 
     def stop(self) -> None:
         self._sd.stop()
-
 
 class AlarmPlayer:
     """Turns alert state changes into sound."""

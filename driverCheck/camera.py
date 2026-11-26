@@ -11,17 +11,14 @@ from dataclasses import dataclass
 
 import cv2
 
-
 class CameraError(RuntimeError):
     """Raised when no usable camera can be opened."""
-
 
 @dataclass(frozen=True)
 class CameraInfo:
     index: int
     width: int
     height: int
-
 
 def _silence_opencv_logs() -> None:
     """Hide OpenCV's noisy 'can't open camera' warnings while probing."""
@@ -30,9 +27,7 @@ def _silence_opencv_logs() -> None:
     except AttributeError:  # very old OpenCV builds
         pass
 
-
 _silence_opencv_logs()
-
 
 def preferred_backend() -> int:
     """Pick the capture backend that works best on this OS."""
@@ -43,7 +38,6 @@ def preferred_backend() -> int:
         return cv2.CAP_V4L2
     return cv2.CAP_ANY
 
-
 def _open(index: int) -> cv2.VideoCapture:
     """Open a camera with the preferred backend for this OS.
 
@@ -53,7 +47,6 @@ def _open(index: int) -> cv2.VideoCapture:
     """
     return cv2.VideoCapture(index, preferred_backend())
 
-
 def _can_read_frame(cap: cv2.VideoCapture, attempts: int = 5) -> bool:
     """The first frames from a webcam are often empty, so try a few times."""
     for _ in range(attempts):
@@ -61,7 +54,6 @@ def _can_read_frame(cap: cv2.VideoCapture, attempts: int = 5) -> bool:
         if ok and frame is not None:
             return True
     return False
-
 
 def probe_camera(index: int) -> CameraInfo | None:
     """Return details about camera `index`, or None if it isn't usable.
@@ -82,7 +74,6 @@ def probe_camera(index: int) -> CameraInfo | None:
     finally:
         cap.release()
 
-
 def list_cameras(max_index: int = 10) -> list[CameraInfo]:
     """Probe indices 0..max_index-1 and return every working camera."""
     found = []
@@ -91,7 +82,6 @@ def list_cameras(max_index: int = 10) -> list[CameraInfo]:
         if info is not None:
             found.append(info)
     return found
-
 
 def open_camera(index: int | None = None) -> cv2.VideoCapture:
     """Open a camera and return the capture object (caller must release it).

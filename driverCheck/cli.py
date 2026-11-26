@@ -13,7 +13,6 @@ from driverCheck.camera import CameraError, list_cameras, open_camera
 from driverCheck.display import DisplayWindow, draw_eye
 from driverCheck.models import EYE_MODEL_NAME, ModelError, models_dir
 
-
 def cmd_cameras(args: argparse.Namespace) -> int:
     print("Scanning for cameras...")
     cameras = list_cameras(args.max_index)
@@ -23,7 +22,6 @@ def cmd_cameras(args: argparse.Namespace) -> int:
     for cam in cameras:
         print(f"  [{cam.index}] {cam.width}x{cam.height}")
     return 0
-
 
 def cmd_preview(args: argparse.Namespace) -> int:
     try:
@@ -70,7 +68,6 @@ def cmd_preview(args: argparse.Namespace) -> int:
     finally:
         cap.release()
         cv2.destroyAllWindows()
-
 
 def cmd_detect(args: argparse.Namespace) -> int:
     # Imported here so `cameras` and `preview` work without loading MediaPipe.
@@ -130,7 +127,6 @@ def cmd_detect(args: argparse.Namespace) -> int:
         print(f"Face found in {seen} of {total} frames ({100 * seen / total:.0f}%).")
     return 0 if total else 1
 
-
 def cmd_train(args: argparse.Namespace) -> int:
     # Imported here so other commands start fast and don't need PyTorch.
     from driverCheck.dataset import DatasetError
@@ -147,7 +143,6 @@ def cmd_train(args: argparse.Namespace) -> int:
         print(f"Error: {err}", file=sys.stderr)
         return 1
     return 0
-
 
 def _save_eye_crops(image, result) -> int:
     """Save both eye crops as the model sees them (grayscale, resized)."""
@@ -167,7 +162,6 @@ def _save_eye_crops(image, result) -> int:
             buffer.tofile(str(folder / f"{stamp}_{side}.png"))
             saved += 1
     return saved
-
 
 def cmd_eyes(args: argparse.Namespace) -> int:
     # Imported here so other commands start fast and don't need PyTorch/MediaPipe.
@@ -257,7 +251,6 @@ def cmd_eyes(args: argparse.Namespace) -> int:
         print(f"Average open confidence: {open_sum / with_eyes:.1%}")
     return 0 if frames else 1
 
-
 def cmd_monitor(args: argparse.Namespace) -> int:
     # Imported here so other commands start fast and don't need PyTorch/MediaPipe.
     from driverCheck.monitor import run_monitor
@@ -273,7 +266,6 @@ def cmd_monitor(args: argparse.Namespace) -> int:
         print(f"Error: {err}", file=sys.stderr)
         return 1
 
-
 def cmd_report(args: argparse.Namespace) -> int:
     from driverCheck.report import SessionError, build_report
 
@@ -283,7 +275,6 @@ def cmd_report(args: argparse.Namespace) -> int:
         print(f"Error: {err}", file=sys.stderr)
         return 1
     return 0
-
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -368,7 +359,6 @@ def build_parser() -> argparse.ArgumentParser:
     p_rep.set_defaults(func=cmd_report)
 
     return parser
-
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)

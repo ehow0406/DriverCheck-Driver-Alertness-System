@@ -1,4 +1,5 @@
-"""The monitoring pipeline, run on a worker thread.
+"""
+The monitoring pipeline, run on a worker thread.
 
 Capture, face and eye detection, the fatigue logic, alerts, sound, and logging
 all run here. They keep going even when the window system takes the main
@@ -14,11 +15,9 @@ import threading
 
 from driverCheck.display import Snapshot
 
-
 def clock(seconds: float) -> str:
     minutes, secs = divmod(int(seconds), 60)
     return f"{minutes:02d}:{secs:02d}"
-
 
 class SharedFrame:
     """Hands the newest snapshot from the worker to the display."""
@@ -43,7 +42,6 @@ class SharedFrame:
                 return None
             self._fresh = False
             return self._frame
-
 
 class MonitorWorker(threading.Thread):
     def __init__(self, *, source, detector, classifier, tracker, machine, alarm,
