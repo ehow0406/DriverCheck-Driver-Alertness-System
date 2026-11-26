@@ -1,4 +1,5 @@
-"""On-screen drawing for the live commands.
+"""
+On-screen drawing for the live commands.
 
 Overlays (boxes, labels, the HUD) are drawn AFTER the camera picture has been
 scaled to the window, at the window's real resolution, so text stays sharp at
@@ -63,8 +64,7 @@ def _label(image, text, origin, scale, color, thickness=1, pad=4,
     cv2.putText(image, text, origin, FONT, scale, color, thickness, cv2.LINE_AA)
 
 def draw_eye(image, box, p_open, align: str = "left", layout: Layout | None = None) -> None:
-    """
-    Draw an eye box, green if open and red if closed, with the confidence.
+    """Draw an eye box, green if open and red if closed, with the confidence.
 
     `align="right"` ends the label at the box's right edge, so the labels of two
     neighbouring eyes grow apart instead of overlapping.
@@ -145,7 +145,6 @@ def letterbox(image, win_w: int, win_h: int):
     return canvas, Layout(scale=new_w / w, left=left, top=top,
                           ui=min(max(scale, 0.75), 3.5))
 
-
 def fit_to_window(image, win_w: int, win_h: int):
     """The scaled picture on its own, without any overlays."""
     return letterbox(image, win_w, win_h)[0]
@@ -195,7 +194,13 @@ class DisplayWindow:
 
     def _create(self) -> None:
         if not self._created:
-            cv2.namedWindow(self.title, cv2.WINDOW_NORMAL)
+            # Linux (Qt) windows keep the shown picture's aspect ratio by default and
+            # report that picture's size as the window size, so the picture we draw
+            # would never adapt to the real window. FREERATIO makes it report the real
+            # size, and GUI_NORMAL drops Qt's toolbar and status line. Windows ignores
+            # both flags.
+            cv2.namedWindow(self.title, cv2.WINDOW_NORMAL | cv2.WINDOW_FREERATIO
+                            | cv2.WINDOW_GUI_NORMAL)
             self._created = True
 
     def _window_size(self) -> tuple[int, int]:

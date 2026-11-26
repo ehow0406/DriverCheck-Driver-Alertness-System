@@ -1,7 +1,8 @@
+import cv2
 import numpy as np
 import pytest
 
-from driverCheck.display import Snapshot, draw_eye, fit_to_window, render
+from driverCheck.display import DisplayWindow, Snapshot, draw_eye, fit_to_window, render
 
 def frame(w=640, h=480):
     return np.full((h, w, 3), 200, np.uint8)
@@ -59,3 +60,10 @@ def test_boxes_move_with_the_picture():
     face = (255, 200, 0)
     columns = [x for x in range(455, 475) if (big[300, x] == face).all()]
     assert columns                                      # left edge of the face box at 240 + 100 * 2.25
+
+def test_window_is_created_free_ratio_and_without_the_qt_toolbar(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(cv2, "namedWindow", lambda title, flags: seen.update(flags=flags))
+    DisplayWindow("test")._create()
+    assert seen["flags"] & cv2.WINDOW_FREERATIO     # reports the real window size
+    assert seen["flags"] & cv2.WINDOW_GUI_NORMAL    # no toolbar or status line
