@@ -1,0 +1,61 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{selfDrivingCarsDriverAlertness}{misc}{}{}
+      \name{author}{2}{}{%
+        {{hash=2cee774c0ad382b494f7b8f032a335fb}{%
+           family={Tran},
+           familyi={T\bibinitperiod},
+           given={Nguyen\bibnamedelima H},
+           giveni={N\bibinitperiod\bibinitdelim H\bibinitperiod}}}%
+        {{hash=61865a2706c06b333f07ce560ab38864}{%
+           family={Nayak},
+           familyi={N\bibinitperiod},
+           given={Abhaya\bibnamedelima C},
+           giveni={A\bibinitperiod\bibinitdelim C\bibinitperiod}}}%
+      }
+      \strng{namehash}{31bfe0e5223c5db2539774d268dd0102}
+      \strng{fullhash}{31bfe0e5223c5db2539774d268dd0102}
+      \strng{fullhashraw}{31bfe0e5223c5db2539774d268dd0102}
+      \strng{bibnamehash}{31bfe0e5223c5db2539774d268dd0102}
+      \strng{authorbibnamehash}{31bfe0e5223c5db2539774d268dd0102}
+      \strng{authornamehash}{31bfe0e5223c5db2539774d268dd0102}
+      \strng{authorfullhash}{31bfe0e5223c5db2539774d268dd0102}
+      \strng{authorfullhashraw}{31bfe0e5223c5db2539774d268dd0102}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Accessed Nov. 9, 2026}
+      \field{title}{Diffraction Tomography: It's Application in Ultrasound}
+      \field{year}{2011}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://www.mecs-press.org/ijem/ijem-v1-n4/IJEM-V1-N4-2.pdf
+      \endverb
+      \verb{url}
+      \verb https://www.mecs-press.org/ijem/ijem-v1-n4/IJEM-V1-N4-2.pdf
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

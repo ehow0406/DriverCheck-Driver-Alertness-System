@@ -1,0 +1,195 @@
+\documentclass[12pt, letterpaper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+\usepackage[inter-unit-product=\cdot, separate-uncertainty=true]{siunitx}
+\usepackage{booktabs} % book-quality tables
+\usepackage{multicol} % multiple column layout facilities
+\usepackage{lipsum}   % filler text
+\usepackage{fancyvrb} % extended verbatim environments
+
+\usepackage{microtype}
+\usepackage{soul}
+\usepackage[document]{ragged2e}
+
+\usepackage{tgpagella} % the iconic "McLeod" font
+\usepackage{titlesec,titletoc}
+\usepackage[super]{nth} %this allows for 1st, 2nd, 3rd, etc.
+
+\usepackage[export]{adjustbox}
+
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage[italicdiff]{physics}
+\usepackage[american,siunitx,nofetsolderdot]{circuitikz}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{patterns,patterns.meta}
+\usetikzlibrary{fpu}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=BrickRed]{hyperref}
+\usepackage{nameref}
+\usetikzlibrary{math}
+
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+
+% all packages added in addition to McLeod's list of packages
+\usepackage{pgfplots}
+\usepackage{caption}
+\usepackage{chngcntr}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\usepackage{float}
+
+\usepackage[nameinlink]{cleveref}
+\newcommand\crefrangeconjunction{--}
+
+\usepackage{listings}
+\usepackage{cancel}
+\usepackage{makecell}
+\usepackage{wrapfig}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{subfiles}
+\usepackage{longtable}
+\usepackage{tocloft}
+\usepackage[style=numeric, sorting=none]{biblatex}
+\addbibresource{references.bib}
+\nocite{*}
+\hypersetup{colorlinks=true,citecolor=[rgb]{0, 0, 0}}
+\allowdisplaybreaks
+
+%setting up table of contents commands
+\titleformat{\chapter}[display]{\normalfont\itshape\huge}{\textbf{Chapter \thechapter}}{0pt}{\huge\rmfamily\itshape\raggedright}% chapter format
+\titleformat{\section}[hang]{\normalfont\Large\itshape}{\textbf{\thesection}}{1em}{\raggedright}% section format
+\titleformat{\subsection}[hang]{\normalfont\large\itshape}{\textbf{\thesubsection}}{1em}{\raggedright}% subsection format
+\titleformat{\subsubsection}[hang]{\normalfont\normalsize\itshape}{\textbf{\thesubsubsection}}{1em}{\raggedright}% subsubsection format
+\titleformat{\paragraph}[runin]{\normalfont\itshape}{\textbf{\theparagraph}}{1em}{\raggedright}% paragraph format
+\titleformat{\subparagraph}[runin]{\normalfont\itshape}{\textbf{\thesubparagraph}}{1em}{\raggedright}% subparagraph format
+\renewcommand*\descriptionlabel[1]{\hspace\labelsep\normalfont\em #1}% italic description instead of bold)
+\renewcommand{\contentsname}{\textit{Table of Contents}}
+
+% custom commands to make writing easier
+\newcommand{\keyword}[1]{\textcolor{NavyBlue}{\textbf{#1}}}
+\newcommand{\textbook}[1]{\textcolor{OliveGreen}{\textbf{Goldsmith#1}}}
+\newcommand{\othertextbook}[1]{\textcolor{OliveGreen}{\textbf{D. Tse#1}}}
+\newcommand{\solution}[1]{\textcolor{red}{\textit{#1}}}
+\newcommand{\proof}[1]{\textcolor{Mulberry}{\textit{#1}}}
+\newcommand*{\fullref}[1]{\hyperref[{#1}]{\autoref*{#1} \nameref*{#1}}} % One single link
+
+\newcommand{\ts}{\textsuperscript}
+
+\renewcommand\labelitemii{$\circ$}
+
+%% this should be self-explanatory
+\title{\textbf{DriverCheck: CLI Alertness Monitor}\\ \Large{ENGR 5200G: Final Project Report}} % small adjustments to title to make it slightly more appealing
+\author{Eric How Chun Lun} % same with this- fills page a little better for the report class
+\date{Due Date: December \nth{1}, 2026} % auto updates date, which is convenient
+
+% Custom caption setup
+\captionsetup{
+  font=small,
+}
+
+\definecolor{mygreen}{rgb}{0,0.6,0}
+\definecolor{mygray}{rgb}{0.5,0.5,0.5}
+\definecolor{mymauve}{rgb}{0.58,0,0.82}
+
+% Define the custom style for C++ code
+\lstdefinestyle{pythonStyle}{
+  language=python,
+  basicstyle=\ttfamily\fontsize{11}{13}\selectfont\linespread{1.0},
+  backgroundcolor=\color{white},
+  keywordstyle=\color{blue},
+  commentstyle=\color{mygreen},
+  stringstyle=\color{mymauve},
+  numbers=left,
+  numberstyle=\tiny\color{mygray},
+  stepnumber=1,
+  numbersep=5pt,
+  backgroundcolor=\color{gray!5},
+  frame=single,
+  rulecolor=\color{black}, %color of the frame lines
+  breaklines=true,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=2,
+  morekeywords={},
+}
+
+\lstdefinestyle{codeOutputStyle}{
+    basicstyle=\ttfamily\fontsize{11}{12.5}\selectfont\linespread{1.0},
+    backgroundcolor=\color{gray!5},
+    numbers=left,
+    numberstyle=\tiny\color{mygray},
+    stepnumber=1,
+    numbersep=5pt,
+    frame=single,
+    rulecolor=\color{black},
+    breaklines=true,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    columns=fullflexible,
+    keepspaces=true,
+}
+
+\newtcolorbox[]{prompt}[2][]{%
+enhanced jigsaw,breakable,pad at break*=1mm,
+colback=red!5!white,colframe=red!75!black,fonttitle=\bfseries,title=Prompt
+}
+
+\newtcolorbox[]{aiOutput}[2][]{%
+  enhanced jigsaw,breakable,pad at break*=1mm,
+  colback=blue!5!white,colframe=NavyBlue,fonttitle=\bfseries,title=AI Output
+}
+
+\begin{document}
+\begin{onehalfspace}
+
+\maketitle
+
+\tableofcontents
+
+\chapter{Description and Purpose of DriverCheck}
+DriverCheck is a Python command-line application which monitors a driver's alertness using an ordinary webcam.
+In every frame, it finds the driver's face and eyes, classifies each eye as open or closed with a neural network trained in PyTorch, and measures drowsiness with two quantities: \texttt{PERCLOS} (the fraction of the last 30 seconds the eyes were closed) and the length of the current continuous eye closure.
+A state machine turns these three alert levels: \texttt{ALERT}, \texttt{WARNING}, and \texttt{CRITICAL}.
+A warning plays a double beep, while a critical alert plays a looping siren and flashes a ``\texttt{WAKE UP!}'' banner.
+Each session is saved as a \texttt{.csv} file and summarized by a report command.
+DriverCheck runs on Linux and Windows, shows a live window that can be resized or made fullscreen, and can analyze a recorded video instead of a camera.
+It is made of 17 small modules and has 52 automated tests.
+
+Driver fatigue is a major risk factor on the road: one study reports that mental fatigue accounts for about 20\% of traffic accidents.
+Vehicle automation creates a particular version of the problem- supervising a car that mostly drives itself is a monotonous, low-workload task that produces ``passive fatigue''.
+Studies report signs of drowsiness within roughly 25 minutes of automated driving, and fatigued drivers respond more slowly when control of the car is handed back to them.
+Regulartors have noticed: EU Regulation 2019/2144 made driver drowsiness and attention warning systems mandatory in all new vehicles from July 2024.
+
+I wanted to build a small, understandable version of this idea, and to learn how to train a model, connecting it to live video, and turn noisy frame-by-frame predictions into a decision that a person can trust.
+
+\chapter{DriverCheck's Architecture and Compilation}
+
+\chapter{Challenges and Future Enhancements}
+
+\chapter{Generative AI Reflection}
+Claude (by \emph{Anthropic}), through the \href{https://claude.com/product/overview}{claude.ai} was the only generative AI tool.
+Claude acted as a design partner, debugger, and test writter.
+I ran and tested everything myself on a Windows PC with access to an NVIDIA RTX 4070 SUPER, and a laptop with Fedora Workstation 45, and fed back terminal output and screenshots.
+
+\pagebreak
+
+\appendix
+
+\titleformat{\chapter}[display]{\normalfont\itshape\huge}{\textbf{Appendix \thechapter}}{0pt}{\huge\rmfamily\itshape\raggedright}% appendix chapter format
+
+\chapter{Miscellaneous Information}
+
+\printbibliography[heading=bibnumbered]
+
+\end{onehalfspace}
+\end{document}
