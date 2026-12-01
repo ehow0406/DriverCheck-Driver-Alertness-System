@@ -1,5 +1,5 @@
 # DriverCheck
-DriverCheck is a command-line driver alertness monitor. that uses a webcam and analyzes the feed frame by frame to determine whether the driver's eyes are open or closed using a small neural network trained with PyTorch, and raises escalating alerts (on screen, in the terminal, and with sound) when the driver shows signs of drowsiness. Every session is logged, and a `report` command summarises it afterwards.
+DriverCheck is a command-line driver alertness monitor that uses a webcam and analyzes the feed frame by frame to determine whether the driver's eyes are open or closed using a small neural network trained with PyTorch, and raises escalating alerts (on screen, in the terminal, and with sound) when the driver shows signs of drowsiness. Every session is logged, and a `report` command summarises it in a `.csv` file afterwards.
 
 > **This is a student prototype, not a safety device.** It was built for a university course (ENGR 5200G, Ontario Tech University) to demonstrate computer vision, model training, and clean software design. Do not rely on it to keep anyone safe.
 
@@ -33,15 +33,18 @@ Monitoring runs on a **worker thread** (`pipeline.py`), and the main thread only
 - Python 3.11 or newer. It has been tested with **Python 3.15.2** on both machines below. PyTorch 2.15 supports Python 3.11 to 3.15, but other versions have not been tested here.
 - A webcam (or a video file, using `--video`).
 - Tested on **Windows** and **Fedora Linux 45**. Nothing is specific to one Linux distribution.
+- WSL is *not* supported for live camera use. 
+  - WSL2 runs Linux inside a virtual machine, and Windows does not pass webcams through to it by default (the standard WSL kernel also typically lacks webcam drivers), so DriverCheck cannot see a camera there.
+  - Use native Windows or a native Linux install; analysing a recorded video with --video may work under WSL, but that has not been tested.
 - A GPU is optional and only speeds up training. Running the monitor works fine on a CPU.
 
 ## Setup
 
-### Linux (tested on Fedora 45)
+### Linux (tested on Fedora 45 Workstation)
 
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/ehow0406/DriverCheck-Driver-Alertness-System.git
+cd DriverCheck-Driver-Alertness-System
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -53,8 +56,8 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/ehow0406/DriverCheck-Driver-Alertness-System.git
+cd DriverCheck-Driver-Alertness-System
 
 py -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -162,10 +165,10 @@ Fatigue timeline (bar = average PERCLOS; full bar = 50% or more)
 
 | Metric | Value |
 |---|---|
-| Test accuracy | [fill in from eye_state.json] |
-| Balanced accuracy | [fill in] |
-| Closed eyes correctly detected | [fill in] |
-| Open eyes correctly detected | [fill in] |
+| Test accuracy | 94.1% |
+| Balanced accuracy | 93.1% |
+| Closed eyes correctly detected | 95.6% |
+| Open eyes correctly detected | 90.5% |
 
 - **Informal webcam checks** (author's own webcam, with and without glasses): open eyes read as open and closed eyes as closed with high confidence; half-open eyes read as closed; confidence drops with glasses glare; very low light makes readings unstable.
 
@@ -181,7 +184,7 @@ python main.py train --data-dir path/to/dataset --epochs 1 --max-images 2000 --o
 
 Training uses an NVIDIA GPU automatically if the CUDA build of PyTorch is installed, and falls back to the CPU otherwise. The saved model is portable: train on one machine and run on another.
 
-## Project structure
+## Project Structure
 
 ```
 main.py                   entry point
@@ -230,12 +233,11 @@ The tests cover the fatigue metrics, the alert state machine, session reports, s
 ## Limitations
 
 - **Infrared to RGB gap.** The model was trained on infrared eye images, while a normal webcam is RGB. It works well in good light, but real driver-monitoring systems use infrared cameras.
-- **Glasses and low light** reduce confidence, and very low light makes readings unstable.
+- **Glasses and low light** can reduce confidence, and very low light makes readings unstable.
 - **Looking down reads as eyes closed.** A glance at a phone looks like a closed eye to a single front camera. Head-pose detection would be the proper fix.
 - **Fixed thresholds.** They are not calibrated per driver or validated against real drowsiness data. Drowsiness is only simulated during testing (held-closed eyes and slow blinks).
 - **PERCLOS has memory.** A warning caused by a pattern of closures can last up to one window length after the driver recovers. A long closure followed by waking up is handled separately and clears quickly.
 - **Windows window dragging.** While a window edge is held with the mouse on Windows, the picture can't redraw until the button is released. Monitoring, alerts, and sound continue. Fullscreen (`f`) avoids it, and on Linux the picture keeps updating.
-- **One driver at a time**, front-facing camera, one face.
 
 ## Future work
 
@@ -247,8 +249,8 @@ The tests cover the fatigue metrics, the alert state machine, session reports, s
 
 ## Credits and licenses
 
-- **MRL Eye Dataset**, https://mrl.cs.vsb.cz/eyedataset.html. [Add the authors' preferred citation from their page.] The copy used here was a train/val/test fork found on Kaggle; DriverCheck ignores that split and re-splits by person.
+- **MRL Eye Dataset**, https://mrl.cs.vsb.cz/eyedataset.html. Eduard Sojka, Jan Gaura, Tomáš Fabián, Radovan Fusek, Michal Krumnikl, Martin Němec. The copy used here was a train/val/test fork found on Kaggle; DriverCheck ignores that split and re-splits by person.
 - [MediaPipe](https://ai.google.dev/edge/mediapipe) Face Landmarker (face and eye localisation). See its documentation for the model's license.
 - [PyTorch](https://pytorch.org) and torchvision (MobileNetV3-Small, ImageNet-pretrained weights).
 - [OpenCV](https://opencv.org) (camera access, windows, and drawing) and [sounddevice](https://python-sounddevice.readthedocs.io) (audio).
-- Parts of the code were developed with the help of an AI assistant (Claude **Sonnet 5.5**, by Anthropic). The author reviewed and understands the code, and describes how AI was used in the project report.
+- Parts of the code were developed with the help of **Claude Sonnet 5.5**, by *Anthropic*. 
