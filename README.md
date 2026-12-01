@@ -1,7 +1,14 @@
 # DriverCheck
-DriverCheck is a command-line driver alertness monitor that uses a webcam and analyzes the feed frame by frame to determine whether the driver's eyes are open or closed using a small neural network trained with PyTorch, and raises escalating alerts (on screen, in the terminal, and with sound) when the driver shows signs of drowsiness. Every session is logged, and a `report` command summarises it in a `.csv` file afterwards.
+DriverCheck is a command-line driver alertness monitor that uses a webcam and analyzes the feed frame by frame to determine whether the driver's eyes are open or closed using a small neural network trained with PyTorch, and raises escalating alerts (on screen, in the terminal, and with sound) when the driver shows signs of drowsiness. Every session is logged to a `.csv` file, and a `report` command summarizes it afterwards.
 
-> **This is a student prototype, not a safety device.** It was built for a university course (ENGR 5200G, Ontario Tech University) to demonstrate computer vision, model training, and clean software design. Do not rely on it to keep anyone safe.
+> **This is a student prototype, not a safety device.** It was built for a university course (ENGR 5200G, Ontario Tech University) to demonstrate computer vision, model training, and software design. Do not rely on it to keep anyone safe.
+
+<p align="center">
+  <img src="states_Screenshots/alertState.png" width="32%" alt="ALERT state">
+  <img src="states_Screenshots/warningState.png" width="32%" alt="WARNING state">
+  <img src="states_Screenshots/criticalState.png" width="32%" alt="CRITICAL state">
+</p>
+<p align="center"><em>The three alert states: ALERT, WARNING, and CRITICAL.</em></p>
 
 ## What it does
 
