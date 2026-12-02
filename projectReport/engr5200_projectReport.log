@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.27)  30 NOV 2026 10:22
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.27)  1 DEC 2026 19:34
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1069,7 +1069,9 @@ Package: makecell 2009/08/03 V0.1e Managing of Tab Column Heads and Cells
 \WF@box=\box148
 \WF@everypar=\toks64
 Package: wrapfig 2003/01/31  v 3.6
-) (/usr/share/texlive/texmf-dist/tex/latex/tools/tabularx.sty
+) (/usr/share/texlive/texmf-dist/tex/latex/xltabular/xltabular.sty
+Package: xltabular 2025/02/28 v0.2i `xltabular' package (hv,RN)
+ (/usr/share/texlive/texmf-dist/tex/latex/tools/tabularx.sty
 Package: tabularx 2023/12/11 v2.12a `tabularx' package (DPC)
 \TX@col@width=\dimen410
 \TX@old@table=\dimen411
@@ -1078,11 +1080,9 @@ Package: tabularx 2023/12/11 v2.12a `tabularx' package (DPC)
 \TX@delta=\dimen414
 \TX@cols=\count423
 \TX@ftn=\toks65
-) (/usr/share/texlive/texmf-dist/tex/latex/subfiles/subfiles.sty
-Package: subfiles 2020/11/14 v2.2 Multi-file projects (package)
- (/usr/share/texlive/texmf-dist/tex/latex/import/import.sty
-Package: import 2020/04/01  v 6.2
-)) (/usr/share/texlive/texmf-dist/tex/latex/tools/longtable.sty
+) (/usr/share/texlive/texmf-dist/tex/latex/ltablex/ltablex.sty
+Package: ltablex 2014/08/13 v1.1 Modified tabularx
+ (/usr/share/texlive/texmf-dist/tex/latex/tools/longtable.sty
 Package: longtable 2026-01-28 v4.27 Multi-page Table package (DPC)
 \LTleft=\skip82
 \LTright=\skip83
@@ -1100,7 +1100,11 @@ Package: longtable 2026-01-28 v4.27 Multi-page Table package (DPC)
 \c@LT@tables=\count427
 \c@LT@chunks=\count428
 \LT@p@ftn=\toks66
-) (/usr/share/texlive/texmf-dist/tex/latex/tocloft/tocloft.sty
+))) (/usr/share/texlive/texmf-dist/tex/latex/subfiles/subfiles.sty
+Package: subfiles 2020/11/14 v2.2 Multi-file projects (package)
+ (/usr/share/texlive/texmf-dist/tex/latex/import/import.sty
+Package: import 2020/04/01  v 6.2
+)) (/usr/share/texlive/texmf-dist/tex/latex/tocloft/tocloft.sty
 Package: tocloft 2017/08/31 v2.3i parameterised ToC, etc., typesetting
 Package tocloft Info: The document has chapter divisions on input line 51.
 \cftparskip=\skip86
@@ -1362,30 +1366,33 @@ Package biblatex Info: ... and expl3
 Package: blx-case-expl3 2025/07/10 v3.21 expl3 case changing code for biblatex
 ))
 Package hyperref Info: Option `colorlinks' set `true' on input line 62.
-Package translations Info: No language package found. I am going to use `english' as default language. on input line 152.
+ (/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryfit.code.tex
+File: tikzlibraryfit.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+Package translations Info: No language package found. I am going to use `english' as default language. on input line 160.
 \@quotelevel=\count557
 \@quotereset=\count558
  (./engr5200_projectReport.aux)
 \openout1 = `engr5200_projectReport.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 152.
-LaTeX Font Info:    ... okay on input line 152.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 152.
-LaTeX Font Info:    ... okay on input line 152.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 152.
-LaTeX Font Info:    ... okay on input line 152.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 152.
-LaTeX Font Info:    ... okay on input line 152.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 152.
-LaTeX Font Info:    ... okay on input line 152.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 152.
-LaTeX Font Info:    ... okay on input line 152.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 152.
-LaTeX Font Info:    ... okay on input line 152.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 152.
-LaTeX Font Info:    ... okay on input line 152.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 152.
-LaTeX Font Info:    ... okay on input line 152.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 160.
+LaTeX Font Info:    ... okay on input line 160.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 160.
+LaTeX Font Info:    ... okay on input line 160.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 160.
+LaTeX Font Info:    ... okay on input line 160.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 160.
+LaTeX Font Info:    ... okay on input line 160.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 160.
+LaTeX Font Info:    ... okay on input line 160.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 160.
+LaTeX Font Info:    ... okay on input line 160.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 160.
+LaTeX Font Info:    ... okay on input line 160.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 160.
+LaTeX Font Info:    ... okay on input line 160.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 160.
+LaTeX Font Info:    ... okay on input line 160.
 
 
 Package siunitx Warning: Detected the "physics" package:
@@ -1401,20 +1408,20 @@ Package siunitx Warning: Detected the "physics" package:
 (/usr/share/texlive/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl
 File: translations-basic-dictionary-english.trsl (english translation file `translations-basic-dictionary')
 )
-Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 152.
+Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 160.
 Package microtype Info: Patching varwidth to enable character protrusion.
 \MT@vwid@leftmargin=\dimen416
 \MT@vwid@rightmargin=\dimen417
-LaTeX Info: Redefining \microtypecontext on input line 152.
-Package microtype Info: Applying patch `item' on input line 152.
-Package microtype Info: Applying patch `toc' on input line 152.
-Package microtype Info: Applying patch `eqnum' on input line 152.
+LaTeX Info: Redefining \microtypecontext on input line 160.
+Package microtype Info: Applying patch `item' on input line 160.
+Package microtype Info: Applying patch `toc' on input line 160.
+Package microtype Info: Applying patch `eqnum' on input line 160.
 
 
-Package microtype Warning: Unable to apply patch `footnote' on input line 152.
+Package microtype Warning: Unable to apply patch `footnote' on input line 160.
 
-Package microtype Info: Applying patch `verbatim' on input line 152.
-LaTeX Info: Redefining \microtypesetup on input line 152.
+Package microtype Info: Applying patch `verbatim' on input line 160.
+LaTeX Info: Redefining \microtypesetup on input line 160.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
@@ -1428,7 +1435,7 @@ Package microtype Info: No adjustment of character kerning.
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-ppl.cfg
 File: mt-ppl.cfg 2005/11/16 v1.6 microtype config. file: Palatino (RS)
 )
-Package ragged2e Info: ABD: executing \RaggedRight on input line 152.
+Package ragged2e Info: ABD: executing \RaggedRight on input line 160.
  (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count559
@@ -1449,7 +1456,7 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 48
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
 ))
 \c@lstlisting=\count565
-Package hyperref Info: Link coloring ON on input line 152.
+Package hyperref Info: Link coloring ON on input line 160.
  (./engr5200_projectReport.out) (./engr5200_projectReport.out)
 \@outlinefile=\write6
 \openout6 = `engr5200_projectReport.out'.
@@ -1491,7 +1498,7 @@ Package hyperref Info: Link coloring ON on input line 152.
 
 
 Package pgfplots Warning: running in backwards compatibility mode (unsuitable tick labels; missing features). Consider writing \pgfplotsset{compat=1.18} into your preamble.
- on input line 152.
+ on input line 160.
 
 Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: float package is loaded.
@@ -1514,18 +1521,18 @@ Package biblatex Info: Automatic encoding selection.
 Package biblatex Info: Trying to load bibliographic data...
 Package biblatex Info: ... file 'engr5200_projectReport.bbl' found.
  (./engr5200_projectReport.bbl)
-Package biblatex Info: Reference section=0 on input line 152.
-Package biblatex Info: Reference segment=0 on input line 152.
+Package biblatex Info: Reference section=0 on input line 160.
+Package biblatex Info: Reference segment=0 on input line 160.
  (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-cmr.cfg
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msa on input line 156.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 164.
  (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 ) (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 156.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 164.
  (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msb.cfg
@@ -1540,43 +1547,53 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.159 \chapter
+l.167 \chapter
               {Description and Purpose of DriverCheck} [1]
 Chapter 1.
 
-Overfull \hbox (0.24416pt too wide) in paragraph at lines 160--167
-\OT1/qpl/m/n/12 (+16) DriverCheck is a Python command-line application which monitors a driver's alertness using 
+Overfull \hbox (0.20763pt too wide) in paragraph at lines 168--175
+\OT1/qpl/m/n/12 (+14) win-dow that can be re-sized or made fullscreen, and can an-a-lyze a recorded video in-stead of a 
  []
 
 [2
 
-]
+] [3]
 Chapter 2.
-[3
 
-]
-Chapter 3.
-[4
-
-]
-Chapter 4.
-
-Overfull \hbox (0.19049pt too wide) in paragraph at lines 180--183
-\OT1/qpl/m/n/12 (+12) a design partner, debugger, and test writter. I ran and tested everything myself on a Windows 
+Overfull \hbox (0.1132pt too wide) in paragraph at lines 269--273
+\OT1/qpl/m/n/12 (+8) The trained model is included in the repository, so nothing needs training to run it. To run the 
  []
 
-[5
+[4
 
-]
-Appendix A.
+] [5]
+Chapter 3.
+
+Overfull \hbox (0.2508pt too wide) in paragraph at lines 300--302
+\OT1/qpl/m/n/12 (+17) flicted and had to be re-duced to one, and I checked that Py-Torch, torchvi-sion, and Me-di-aPipe 
+ []
+
 [6
 
 ]
+Chapter 4.
+[7
+
+]
+Appendix A.
+
+Overfull \hbox (4.48264pt too wide) in paragraph at lines 339--340
+\OT1/qpl/m/n/12 (-20) All code is avail-able on my GitHub, via the repos-i-tory linked here: [][]DriverCheck-Driver-Alertness- 
+ []
+
+[8
+
+] [9] [10]
 Appendix B.
 Package microtype Info: Character `013' is missing
 (microtype)             in font `OT1/qpl/m/sc/12'.
 (microtype)             Ignoring protrusion settings for this character.
-[7
+[11
 
 {/usr/share/texlive/texmf-dist/fonts/enc/dvips/tex-gyre/q-rm-sc.enc}] (./engr5200_projectReport.aux)
  ***********
@@ -1584,24 +1601,24 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2026-03-20>
  ***********
 Package rerunfilecheck Info: File `engr5200_projectReport.out' has not changed.
-(rerunfilecheck)             Checksum: 08866850A30A212697A9E0C7AEC891B0;1172.
+(rerunfilecheck)             Checksum: 3BE175A0582697924D45D630CB26BE61;2478.
 Package logreq Info: Writing requests to 'engr5200_projectReport.run.xml'.
 \openout1 = `engr5200_projectReport.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 78157 strings out of 467363
- 1928310 string characters out of 5419000
- 3230773 words of memory out of 6000000
- 106263 multiletter control sequences out of 15000+600000
- 676967 words of font info for 115 fonts, out of 8000000 for 9000
+ 78906 strings out of 467363
+ 1940307 string characters out of 5419000
+ 3439922 words of memory out of 6000000
+ 106887 multiletter control sequences out of 15000+600000
+ 701969 words of font info for 157 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 103i,6n,117p,1295b,1701s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/tex-gyre/qplb.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/tex-gyre/qplbi.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/tex-gyre/qplr.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/tex-gyre/qplri.pfb>
-Output written on engr5200_projectReport.pdf (8 pages, 238118 bytes).
+ 103i,10n,117p,1582b,1821s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmitt10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/tex-gyre/qplb.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/tex-gyre/qplbi.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/tex-gyre/qplr.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/tex-gyre/qplri.pfb>
+Output written on engr5200_projectReport.pdf (12 pages, 305266 bytes).
 PDF statistics:
- 150 PDF objects out of 1000 (max. 8388607)
- 103 compressed objects within 2 object streams
- 15 named destinations out of 1000 (max. 500000)
- 30413 words of extra memory for PDF output out of 35830 (max. 10000000)
+ 288 PDF objects out of 1000 (max. 8388607)
+ 230 compressed objects within 3 object streams
+ 64 named destinations out of 1000 (max. 500000)
+ 46845 words of extra memory for PDF output out of 51595 (max. 10000000)
 

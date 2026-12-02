@@ -51,7 +51,7 @@
 \usepackage{cancel}
 \usepackage{makecell}
 \usepackage{wrapfig}
-\usepackage{tabularx}
+\usepackage{xltabular}
 \usepackage{array}
 \usepackage{subfiles}
 \usepackage{longtable}
@@ -149,6 +149,14 @@ colback=red!5!white,colframe=red!75!black,fonttitle=\bfseries,title=Prompt
   colback=blue!5!white,colframe=NavyBlue,fonttitle=\bfseries,title=AI Output
 }
 
+\usetikzlibrary{arrows.meta,fit,calc}
+\definecolor{dcWork}{HTML}{DBE9F7}
+\definecolor{dcTrain}{HTML}{ECECEC}
+\definecolor{dcOut}{HTML}{DFF0D8}
+\definecolor{dcMain}{HTML}{FDE8CF}
+\definecolor{dcEdge}{HTML}{44546A}
+\definecolor{dcLane}{HTML}{6B8FB5}
+
 \begin{document}
 \begin{onehalfspace}
 
@@ -158,28 +166,167 @@ colback=red!5!white,colframe=red!75!black,fonttitle=\bfseries,title=Prompt
 
 \chapter{Description and Purpose of DriverCheck}
 DriverCheck is a Python command-line application which monitors a driver's alertness using an ordinary webcam.
-In every frame, it finds the driver's face and eyes, classifies each eye as open or closed with a neural network trained in PyTorch, and measures drowsiness with two quantities: \texttt{PERCLOS} (the fraction of the last 30 seconds the eyes were closed) and the length of the current continuous eye closure.
+In every frame, it finds the driver's face and eyes, classifies each eye as open or closed with a neural network trained in PyTorch, and measures drowsiness with two quantities: \texttt{PERCLOS} (the fraction of the last 30 seconds the eyes were closed \cite{PERCLOS}) and the length of the current continuous eye closure.
 A state machine turns these three alert levels: \texttt{ALERT}, \texttt{WARNING}, and \texttt{CRITICAL}.
 A warning plays a double beep, while a critical alert plays a looping siren and flashes a ``\texttt{WAKE UP!}'' banner.
 Each session is saved as a \texttt{.csv} file and summarized by a report command.
 DriverCheck runs on Linux and Windows, shows a live window that can be resized or made fullscreen, and can analyze a recorded video instead of a camera.
 It is made of 17 small modules and has 52 automated tests.
 
-Driver fatigue is a major risk factor on the road: one study reports that mental fatigue accounts for about 20\% of traffic accidents.
+\begin{table}[ht!]
+    \centering
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} cccc}
+        \toprule
+        \textbf{Accuracy} &
+        \textbf{Balanced accuracy} &
+        \textbf{Closed eyes detected} &
+        \textbf{Open eyes detected} \\
+        \midrule
+        94.1\% & 93.1\% & 95.7\% & 90.5\% \\
+        \bottomrule
+    \end{tabular*}
+    \caption{Model results on 5 people who were never seen in training (6525 eye images)}
+\end{table}
+The most important mistake for a drowsiness detector is a closed eye read as open: this happened for 196/4507 closed-eye images (4.3\%).
+Open eyes read as closed (a false alarm) happened for 191 of 2018 images (9.5\%).
+In informal tests on my own webcam, open eyes, closed eyes and half-open eyes read as expected, with and without glasses.
+
+Driver fatigue is a major risk factor on the road: one study reports that mental fatigue accounts for about 20\% of traffic accidents \cite{electrophysiologicalFrequencyDomain}.
 Vehicle automation creates a particular version of the problem- supervising a car that mostly drives itself is a monotonous, low-workload task that produces ``passive fatigue''.
-Studies report signs of drowsiness within roughly 25 minutes of automated driving, and fatigued drivers respond more slowly when control of the car is handed back to them.
-Regulartors have noticed: EU Regulation 2019/2144 made driver drowsiness and attention warning systems mandatory in all new vehicles from July 2024.
+Studies report signs of drowsiness within roughly 25 minutes of automated driving, and fatigued drivers respond more slowly when control of the car is handed back to them \cite{electrophysiologicalFrequencyDomain, fatigueMentalUnderloadL3AutomatedDriving}.
+Regulators have noticed: EU Regulation 2019/2144 made driver drowsiness and attention warning systems mandatory in all new vehicles from July 2024.
 
 I wanted to build a small, understandable version of this idea, and to learn how to train a model, connecting it to live video, and turn noisy frame-by-frame predictions into a decision that a person can trust.
+DriverCheck warns the driver, with escalating alerts, when alertness is slipping and before it becomes unsafe, and it keeps a record of what happened.
+DriverCheck is a prototype for learning- it is not a certified safety device, and drowsiness was only simulated during testing (held-closed eyes and slow blinks).
 
 \chapter{DriverCheck's Architecture and Compilation}
 
+\section{Architecture}
+The architecture is shown in Figure \ref{fig:architecture}.
+Frames flow left to right through the pipelne.
+The eye-state model is trained offline (a MobileNetV3-Small \cite{MobileNetV3} fine-tuned with PyTorch \cite{paszke2019pytorchimperativestylehighperformance} on the MRL Eye Dataset \cite{MRLEyeDataset}) and saved as on portable file, so the app runs on a laptop CPU without retraining.
+Two design decisions shape the code- first, the monitoring pipeline runs on a worker thread, while the main thread only draws the window and reads keys, so alerts, sound, and logging keep working even when the window system is busy.
+Second, every part of the pipeline is passed in as an argument (frame source, detector, classifier, tracker, state machine, alarm, logger), so each can be swapped for a fake in tests.
+
+\begin{figure}[ht!]
+    \centering
+    \makebox[\linewidth][c]{%
+        \begin{tikzpicture}[
+    box/.style={draw=dcEdge, rounded corners=4pt, line width=0.7pt, align=center, inner sep=4pt},
+    dcwork/.style={box, fill=dcWork,  text width=3.1cm, minimum height=1.7cm},
+    dctrain/.style={box, fill=dcTrain, text width=2.7cm, minimum height=2.3cm},
+    dcout/.style={box, fill=dcOut,   text width=2.3cm, minimum height=2.3cm},
+    dcwin/.style={dcout, fill=dcMain},
+    arr/.style={-{Stealth[length=2.2mm,width=1.8mm]}, draw=dcEdge, line width=0.7pt},
+    note/.style={font=\itshape\footnotesize, text=black!60},
+  ]
+  % ---- worker thread: one row of five steps ----
+  \node[dcwork] (src)   at (1.69,0)  {\textbf{Frame source}\\[1pt]{\footnotesize webcam or video file}\\[-1pt]{\scriptsize\ttfamily frames.py, camera.py}};
+  \node[dcwork] (face)  at (5.44,0)  {\textbf{Find face and eyes}\\[1pt]{\footnotesize MediaPipe landmarks}\\[-1pt]{\scriptsize\ttfamily face.py}};
+  \node[dcwork] (cls)   at (9.19,0)  {\textbf{Eye open or closed?}\\[1pt]{\footnotesize PyTorch model}\\[-1pt]{\scriptsize\ttfamily classifier.py}};
+  \node[dcwork] (met)   at (12.94,0) {\textbf{Fatigue metrics}\\[1pt]{\footnotesize PERCLOS and timer}\\[-1pt]{\scriptsize\ttfamily metrics.py}};
+  \node[dcwork] (alert) at (16.69,0) {\textbf{Alert state machine}\\[1pt]{\footnotesize 3 alert levels}\\[-1pt]{\scriptsize\ttfamily alerts.py}};
+  \draw[arr] (src.east)  -- (face.west);
+  \draw[arr] (face.east) -- (cls.west);
+  \draw[arr] (cls.east)  -- (met.west);
+  \draw[arr] (met.east)  -- (alert.west);
+
+  % dashed lane around the worker thread
+  \coordinate (laneTop) at ($(cls.north)+(0,0.62)$);
+  \node[draw=dcLane, dashed, rounded corners=6pt, line width=0.9pt, inner sep=6pt,
+        fit=(src)(face)(cls)(met)(alert)(laneTop)] (lane) {};
+  \node[note, text=dcLane!70!black, anchor=north west] at ([shift={(0.25,-0.12)}]lane.north west)
+        {Worker thread (\texttt{pipeline.py}): runs on every frame};
+
+  % ---- offline training chain ----
+  \node[dctrain] (mri)   at (1.49,-4.0)  {\textbf{MRL Eye images}\\[1pt]{\footnotesize 84,898 images, 37 people}\\[-1pt]{\scriptsize\ttfamily dataset.py}};
+  \node[dctrain] (train) at (4.81,-4.0)  {\textbf{Training}\\[1pt]{\footnotesize split by person}\\[-1pt]{\scriptsize\ttfamily train.py, model.py}};
+  \node[dctrain] (model) at (8.13,-4.0)  {\textbf{Trained model}\\[1pt]{\footnotesize\ttfamily eye\_state.pt}\\[-1pt]{\scriptsize (portable file)}};
+  \draw[arr] (mri.east)   -- (train.west);
+  \draw[arr] (train.east)  -- (model.west);
+  \draw[arr] (model.north) -- (model.north |- cls.south);
+  \node[note, anchor=south west] at ([yshift=0.12cm]mri.north west) {Offline: train once, run anywhere};
+
+  % ---- outputs ----
+  \node[dcout] (snd) at (11.25,-4.0) {\textbf{Sound}\\[1pt]{\footnotesize beep, siren}\\[-1pt]{\scriptsize\ttfamily audio.py}};
+  \node[dcout] (log) at (14.17,-4.0) {\textbf{Session log}\\[1pt]{\footnotesize CSV, then report}\\[-1pt]{\scriptsize\ttfamily session.py, report.py}};
+  \node[dcwin] (wnd) at (17.09,-4.0) {\textbf{Window and keys}\\[1pt]{\scriptsize\ttfamily display.py, monitor.py}\\[-1pt]{\scriptsize (main thread)}};
+
+  % bus from the state machine to the three outputs
+  \coordinate (bus) at ($(alert.south |- 0,-2.25)$);
+  \draw[draw=dcEdge, line width=0.7pt] (alert.south) -- (bus);
+  \draw[draw=dcEdge, line width=0.7pt] (snd |- bus) -- (wnd |- bus);
+  \foreach \o in {snd,log,wnd}{ \draw[arr] (\o |- bus) -- (\o.north); }
+  \node[note, anchor=south east] at ([xshift=-0.2cm,yshift=0.03cm]bus) {state, frames, numbers};
+\end{tikzpicture}
+    }
+    \caption{DriverCheck architecture: data flow and modules.}
+    \label{fig:architecture}
+\end{figure}
+
+\section{Compiling DriverCheck on Linux and Windows}
+Python needs no compile step.
+For brevity, the install instructions are listed in Appendix \ref{appendix:codeAvailability}.
+The trained model is included in the repository, so nothing needs training to run it.
+To run the program, the following commands can be used in the terminal for different functionality:
+\begin{lstlisting}[style=codeOutputStyle]
+python main.py camera                     # list available cameras
+python main.py preview                    # preview the camera
+python main.py detect                     # observe the live detection
+python main.py train                      # train model on dataset; CUDA GPU recommended
+python main.py eyes                       # observe open and closed eye detections
+python main.py monitor                    # intended usage: live monitoring
+python main.py monitor --[video name].mp4 # analyze a recording
+python main.py report                     # summarize the latest session
+python -m pytest                          # run the 52 tests
+\end{lstlisting}
+
+In the webcam window, \texttt{q} quit, \texttt{f} toggles fullscreen, \texttt{r} resets, and \texttt{m} mutes the sound.
+This program was tested with \texttt{Python 3.15.2} on Fedora Workstation 45 and Windows 11.
+Sound needs the PortAudio library on Linux (for Fedora/Red Hat, \texttt{sudo dnf install portaudio}); without it, the program runs with visual alerts only.
+WSL is not supported because the webcam is not passed through to it- it is strongly recommended to have a Linux kernel with direct access to the hardware.
+The README lists every command and troubleshooting steps.
+
+It should also be noted that due to limitations of GitHub, the dataset could not be committed onto the repository- you should bring your own copy of the MRL Eye dataset to the working directory.
+
 \chapter{Challenges and Future Enhancements}
 
+\section{Challenges Within Dual Operating System Development}
+The public dataset is infrared, but the webcam captures colour.
+I trained on grayscale crops with heavy augmentation (rotation, shifts mirroring, brightness, contrast, blur, noise), then checked the model on my own webcam.
+It works well in good lighting, and the model is robust enough to changes in brightness (which simulates night-time driving) and glare from glasses.
+
+Linux and Windows differ in camera backends, virtual cameras (OBS appears as a webcam), and the window library bundled with OpenCV, which printed Qt font and Wayland warnings on Fedora until I set its environment before OpenCV loaded.
+Two OpenCV packages conflicted and had to be reduced to one, and I checked that PyTorch, torchvision, and MediaPipe all install on Python 3.15 on both machines.
+
+On Windows, dragging a window (whether to resize or move the window) froze the video feed until the click was released.
+The picture is scaled to the window first, and the text is drawn afterwards at the window's resolution, which keeps it sharp.
+On Linux, the window had to be created with a free-ratio flag so it reported its real size.
+One limit does remain, unfortunately: on Windows, the picture cannot redraw while the mouse button is held on a window edge, although alerts continue.
+
+\section{User Interaction Enhancements}
+The biggest weakness is that looking down (for example, looking at TikToks) reads as closed eyes, so head-pose estimation should be added to a separate ``looking away'' from ``drowsy''.
+Other improvements include per-driver calibration of the thresholds and a configuration file, yawn and blink-rate features, validating the thresholds against real drowsiness data, and training on infrared or in-car footage from a proper driver-facing camera.
+
 \chapter{Generative AI Reflection}
-Claude (by \emph{Anthropic}), through the \href{https://claude.com/product/overview}{claude.ai} was the only generative AI tool.
+Claude (by \emph{Anthropic}), through the \href{https://claude.com/product/overview}{claude.ai} chat interface was the only generative AI tool.
 Claude acted as a design partner, debugger, and test writter.
 I ran and tested everything myself on a Windows PC with access to an NVIDIA RTX 4070 SUPER, and a laptop with Fedora Workstation 45, and fed back terminal output and screenshots.
+Prompts and outcomes are provided in Appendix \ref{appendix:prompts} for brevity sake.
+
+Asking ``\emph{why}'' as well as ``\emph{how}'' taught me ideas I would otherwise have skimmed: domain shift (training infrared, running on color), why accuracy from a random image split is misleading when one person appears in both sets, what PERCLOS measures, and why a loop that draws and previews freezing when the window system takes its thread.
+What stuck most came from my own tests.
+Seeing my session report show PERCLOS holding CRITICAL after I had clearly woken up taught me more about the logic than any explanation.
+
+AI helped most with structure and boilerplate (the command-line interface, dataset loader, training loop, state machine, and tests) and with explaining unfamiliar libraries.
+It helped least with anything related to the operating systems and hardware I was using.
+Linux window warnings took a few attempts, an experimental live-resize option broke the camera and was reverted, and the first PERCLOS design had a flaw I found only by testing.
+The assistant cannot see my screen, and some suggestions were confident but wrong for my setup.
+
+In practice, I described the intended behaviour in my own words, ran each piece on both machines, overruled the assistant when disagreements arose, and reviewed the modules so that I could explain them.
+
+I would use AI differently on my future projects by saving prompts from day one instead of reconstructing them, test on every target operating system as soon as a feature exists (platform bugs cost me the most time), ask for sources and verify numbers before they enter a document, and ask for an explanation of generated code before moving on.
 
 \pagebreak
 
@@ -188,6 +335,54 @@ I ran and tested everything myself on a Windows PC with access to an NVIDIA RTX 
 \titleformat{\chapter}[display]{\normalfont\itshape\huge}{\textbf{Appendix \thechapter}}{0pt}{\huge\rmfamily\itshape\raggedright}% appendix chapter format
 
 \chapter{Miscellaneous Information}
+\section{Code Availability} \label{appendix:codeAvailability}
+All code is available on my GitHub, via the repository linked here: \href{https://github.com/ehow0406/DriverCheck-Driver-Alertness-System}{DriverCheck-Driver-Alertness-System}
+
+The README contains the information on cloning the repository, but for brevity sake: 
+
+If Git is installed locally on a Linux system, the repository can be cloned directly with the commands below:
+\begin{lstlisting}[style=codeOutputStyle]
+gh repo clone ehow0406/DriverCheck-Driver-Alertness-System
+cd DriverCheck-Driver-Alertness-System
+
+python3 -m venv .venv
+source .venv/bin/activate
+
+pip install -r requirements.txt
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+\end{lstlisting}
+If Git is installed locally on a Windows system, a similar set of commands can be used:
+\begin{lstlisting}[style=codeOutputStyle]
+gh repo clone ehow0406/DriverCheck-Driver-Alertness-System
+cd DriverCheck-Driver-Alertness-System
+
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+\end{lstlisting}
+
+Additional debugging steps are provided in the repository's README file.
+Note that you will need to bring your own dataset (MRL Eye) if you wish to re-train the model.
+
+\section{Prompts Given to Claude Sonnet 5.5} \label{appendix:prompts}
+
+\setstretch{1.0}
+\begin{xltabular}{\linewidth}{l X X}
+  \toprule
+  \textbf{Stage} & \textbf{Prompt} & \textbf{Outcome} \\
+  \midrule
+  Choosing a project & ``\emph{I am looking to implement the use of PyTorch and a webcam to demonstrate the use of hardware and detections. Based on these project guidelines, what would be worth working on using PyTorch?}'' & Compared four ideas and recommended a custom-trained model with a real application layer.\\
+  Narrowing the idea & ``\emph{My current thought was to implement some sort of sleep detection with my webcam to aid in self-driving cars... do you happen to have any other ideas that might be more impactful or should we stick with this?}'' & Confirmed driver monitoringwas a real problem and suggested alerts, logging, and reports beyond eye detection.\\
+  Data strategy & ``\emph{What I'm also thinking about is finding a dataset that already exists online for peoples' drowsy faces, train the model on that, and then test the webcam on myself.}'' & Warned that ``drowsy face'' labels are unreliable, so I trained an eye-state model and planned for the infrared gap and a split by person.\\
+  Debugging GPU detection & ``\emph{nvidia-smi gives me an output... and cuda.is\_available() is spitting false.}'' & Only had the CPU-only PyTorch build; I installed the CUDA build and trained on the GPU.\\
+  Alert design & ``\emph{... if the WAKE UP alert is triggered, and the user happens to have both eyes open at 100\% within a short period of time (say, 2 seconds), then it should return to the ALERT state.}'' & Implemented as the "driver responded" rule. A second test showed PERCLOS still blocked it, which led to a second fix.\\
+  Window and projector & ``\emph{the camera app is locked to a window... Since I plan on putting this app on a projector, we should be able to freely resize the camera view window...}'' & Resizable window with proportional scaling and a fullscreen key.\\
+  Sharp text & ``\emph{with the resizeable window, the text now appears blurry- is there a way to update the text immediately after the window is resized?}'' & Moved the drawing to after scaling so text stays sharp at any size.\\
+  Linux window bug & ``\emph{It apperas the window resizing isn't fully functional on Linu; notice how the camera view is not being stretched to fit the width of the screen}'' & Diagnosed a Linux-specific window behaviour from my screenshot and fixed it with two flags.\\
+  \bottomrule
+\end{xltabular}
 
 \printbibliography[heading=bibnumbered]
 
